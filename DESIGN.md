@@ -2,35 +2,36 @@
 name: ExamPreparation
 description: Hebrew RTL exam study workspace
 colors:
-  accent: "#2855d9"
-  accent-hover: "#2045b4"
-  accent-light: "#edf2ff"
-  accent-ring: "#b2c3f5"
-  bg: "#f5f6f8"
+  accent: "#1545ce"
+  accent-hover: "#10349f"
+  accent-light: "#e1eaff"
+  accent-ring: "#5371c7"
+  bg: "#e9eef6"
   card: "#ffffff"
-  card-subtle: "#f8f9fb"
-  sidebar: "#1c2230"
-  sidebar-ink: "#f5f7ff"
-  sidebar-muted: "#b3bbce"
+  card-subtle: "#f1f4fa"
+  sidebar: "#111a2c"
+  sidebar-ink: "#ffffff"
+  sidebar-muted: "#c4cfe4"
   nav-selected: "#2d57d3"
   nav-hover: "#272f40"
   nav-ink: "#d9dfed"
   nav-focus: "#b7c9ff"
-  ink: "#202637"
-  ink-secondary: "#485269"
-  muted: "#626d82"
-  line: "#e6e9ef"
-  line-strong: "#cbd2df"
-  ok-bg: "#edf7f1"
-  ok-ink: "#216442"
-  bad-bg: "#fcf0ef"
-  bad-ink: "#a23f37"
-  half-bg: "#fff5e5"
-  half-ink: "#8b5919"
-  stale-bg: "#f1edfa"
-  stale-ink: "#685098"
-  ok-border-indicator: "#388760"
-  half-border-indicator: "#ad7830"
+  ink: "#10192d"
+  ink-secondary: "#2c3b55"
+  muted: "#45546d"
+  line: "#ccd5e3"
+  line-strong: "#a3b1c7"
+  control-line: "#707e95"
+  ok-bg: "#dcf4e6"
+  ok-ink: "#105534"
+  bad-bg: "#ffe3e1"
+  bad-ink: "#982820"
+  half-bg: "#ffedc9"
+  half-ink: "#754307"
+  stale-bg: "#ebe3ff"
+  stale-ink: "#533189"
+  ok-border-indicator: "#208052"
+  half-border-indicator: "#9a610f"
 typography:
   headline:
     fontFamily: "\"Heebo\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Noto Sans Hebrew\", Arial, sans-serif"
@@ -205,9 +206,15 @@ Tabular figures are used for dates, counts, scores, points, and timers where the
 
 Desktop uses an RTL grid with a sticky right sidebar (224px) and a flexible working area. The working area is at most 1500px wide with 26px top, 40px inline, and 72px bottom padding. At widths 1101–1359px the sidebar is 208px and inline workspace padding is 32px; at 1100px and below these become 200px and 28px.
 
-Panels use compact internal spacing; planning fields wrap with an 18px gap. The study summary uses equal columns separated by a hairline with a 32px gap. Exam panels use an auto-fit grid with a 480px minimum column and a 20px gap, naturally moving to one column when space is insufficient.
+Panels use compact internal spacing. The study summary uses equal columns separated by a hairline. Exam panels use an auto-fit grid with a 510px minimum column and a 20px gap, moving to one column when space is insufficient.
 
-Existing fallbacks move navigation above the workspace at 800px and reorganize controls at 580px. Desktop is the supported design-review priority; phone refinement is deferred.
+At 800px and below, a graphite header keeps the daily plan and collapsible subject menu accessible. At 580px and below, question controls reflow into labeled rows with larger touch targets. Planning controls wrap separately from the horizontally scrollable timelines. Timelines initially position the current date or pace target in view.
+
+### Daily plan and subject archive
+
+`יומן הלמידה` opens on the local day. A seven-day RTL strip starts on Sunday. The selected day has a solid blue fill with white text and a 230ms sliding wash. The new agenda enters from the side of the chosen day over 190ms. Reduced motion switches immediately. Completed semester events retain a visible checkbox and status. The active subject index sits beside the daily list, stacking below it at 1070px and narrower. Subject names open the workspace and dates jump to the corresponding day.
+
+The navigation separates active subjects from the collapsible archive. Subject options allow archiving or restoring. An archived subject retains its data and shows a restore action when opened.
 
 ## Elevation & Depth
 
@@ -276,3 +283,13 @@ Creation and copy-layout flows use native modal dialogs with labeled headings, w
 The desktop learning plan uses one organized toolbar: an 18px section heading, grouped date and exam-count fields, and the visible blue pace message צריך להשלים מבחן כל X ימים. Everything stays vertically centered in one RTL row. The start date sits to the right of the final date with a left-pointing arrow between them; dates retain accessible names without visible captions. The exam-count label sits beside its input. Matching bordered inputs are 36px high; date inputs are 148px wide and the count is 64px wide. A fine vertical rule separates the pace message. Containers at most 900px wide use tighter gaps and 136px date fields. The toolbar scrolls horizontally only when its compact controls cannot fit. The continuous 20px outcome bar has centered exam separators and rounded line ends. A blue tab sits centered over the exam whose deadline is next, snapping between exam columns as deadlines pass. The tab reads להשלמה / לשמירה על הקצב, with 12px semibold primary text and 11px supporting text; completed targets read היעד הושלם. It is 42px high and touches the bar, with small rounded top corners (6px) and square bottom corners. It belongs to its exam column and scrolls with that exam. After the last deadline it remains on the final exam; shared deadlines target the last exam due that day. Empty or invalid plans have no target marker. There is no stem, divider, or pointer, and the progress segments remain unobscured. Exam names use 14px semibold type; dates and completion labels use 12px type. Fine neutral rules group the details below each exam without competing with the outcome bar. Each exam gets at least 120px of reading space, with horizontal scrolling for dense plans. The timeline grows with its content; its minimum height is 148px. Legend labels and the completion total use 12px type, with a semibold completed-exam count. Exam links have an explicit blue keyboard outline; reduced-motion preferences disable local transitions.
 
 Implementation sources: `src/styles/variables.css`, the final overrides in `src/styles/workspace.css`, `src/styles/question-workspace.css`, `src/styles/learning-plan.css`, and the existing base/component styles imported before them. Full preview snippets, focus, motion, and breakpoint extensions live in `.impeccable/design.json`.
+
+### Semester workspace
+
+The course has text-button navigation for `למידה בסמסטר` and `הכנה למבחן`, with an accent underline on the selected view. The semester surface inherits the existing tokens and typography. Its styles live in `src/styles/semester.css` and `src/styles/compact.css`.
+
+A white timeline panel has a compact heading and an independent date editor. Its summary pairs normal-size labels and 18px tabular percentages with solid/striped samples; the student's latest event and today's date sit on supporting lines. A separate text link calls out overdue assignments. Fine rules organize the summary; there are no metric cards.
+
+The timeline starts on the right. Assignment arrows approach from above and lecture arrows from below. The 28px neutral track dedicates 14px to striped elapsed progress and 14px to solid blue student position, so both remain visible regardless of which is further ahead. Dense events use staggered label lanes with 120px vertical pitch. Arrows retain date-proportional positions. Event labels include a native checkbox and adjacent current status text, with success ink on completed items and explicit warnings for overdue/gap assignments. Do not add a second completion/undo action line below the checkbox.
+
+An attention list below the legend keeps unfinished assignments findable. The event management list and inline create/edit forms sit beneath the panel. On narrow viewports summary/form controls wrap and management rows stack; only the timeline scrolls horizontally. Focus stays visible on checkbox labels, controls, the scroll region, and the attention destination. Reduced motion removes local transitions.

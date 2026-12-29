@@ -1,0 +1,202 @@
+/* The week stays in place as the student moves between days. */
+.daily-plan { max-width: 1220px; margin-inline: auto; font-variant-numeric: tabular-nums; }
+.daily-plan button { font-family: inherit; cursor: pointer; }
+.restore-list { list-style: none; margin: 0 auto 24px; padding: 0; max-width: 420px; border-bottom: 1px solid var(--line); }
+.restore-list li { display: flex; justify-content: space-between; text-align: start; align-items: center; gap: 12px; padding-block: 10px; border-top: 1px solid var(--line); }
+.restore-list bdi { overflow-wrap: anywhere; font-size: 16px; font-weight: 500; }
+.restore-list .btn { flex: none; }
+.agenda-heading, .week-controls, .agenda-layout h2, .agenda-action, .course-jump, .agenda-tasks li {
+    display: flex;
+    align-items: center;
+}
+.agenda-heading { justify-content: space-between; gap: 12px; margin-bottom: 22px; scroll-margin-top: 28px; }
+.agenda-heading:focus { outline: none; }
+.agenda-heading h1 { font-size: 30px; line-height: 1.3; letter-spacing: -.025em; margin: 0; }
+.agenda-heading p { margin: 6px 0 0; font-size: 15px; color: var(--ink-secondary); }
+.week-controls { gap: 0; }
+.week-controls .btn.ghost { min-width: 44px; padding: 8px; border-color: var(--control-line); color: var(--ink-secondary); font-size: 14px; }
+.week-controls .btn.ghost:first-child { border-radius: 0 8px 8px 0; }
+.week-controls .btn.ghost:last-child { border-radius: 8px 0 0 8px; }
+.week-controls .btn.ghost:nth-child(2) { border-radius: 0; margin-inline: -1px; padding-inline: 13px; }
+.week-controls .btn.ghost:focus-visible { z-index: 1; }
+.week-controls .btn.ghost:hover { background: var(--accent-light); color: var(--accent); }
+.week-controls button:nth-child(2) { padding-inline: 18px; }
+.week-controls button:last-child svg, .date-jump svg { transform: rotate(180deg); }
+.week-strip {
+    display: grid;
+    position: relative;
+    isolation: isolate;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 8px;
+}
+.week-strip::before {
+    content: "";
+    position: absolute;
+    inset: 8px 8px 8px auto;
+    width: calc((100% - 16px) / 7);
+    transform: translateX(calc(-100% * var(--day)));
+    background: var(--accent-light);
+    box-sizing: border-box;
+    border-radius: var(--radius-md);
+    z-index: -1;
+}
+.week-day {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    border-radius: var(--radius-md);
+    padding: 10px 0 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+.week-day time { color: var(--ink); font-size: 25px; font-weight: 600; line-height: 1.35; }
+.week-day[aria-pressed="false"]:hover { background: var(--card-subtle); }
+.week-day[aria-current], .week-day[aria-current] time { color: var(--accent); font-weight: 700; }
+.week-day[aria-pressed="true"] { background: var(--accent); color: var(--card); font-weight: 700; }
+.week-day[aria-pressed="true"] :is(time, .day-load, i, small) { color: var(--card); }
+.week-day[aria-pressed="true"] time { font-weight: 700; }
+.week-day:focus-visible { outline-color: var(--ink); }
+.short-weekday { display: none; }
+.day-load { height: 16px; display: none; align-items: center; gap: 4px; color: var(--ok-ink); }
+.day-count { min-height: 20px; font-size: 13px; }
+.week-day:not([aria-pressed=true]) .day-count:not(:empty) { color: var(--accent); }
+.week-day:has(.day-load svg):not([aria-pressed=true]) .day-count { color: var(--ok-ink); }
+.week-day[aria-pressed=false] + .week-day[aria-pressed=false] { position: relative; }
+.week-day[aria-pressed=false] + .week-day[aria-pressed=false]::before {
+    content: "";
+    position: absolute;
+    inset-block: 16%;
+    inset-inline-start: 0;
+    width: 1px;
+    background: var(--line);
+}
+.day-load i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.day-load small { color: var(--ink-secondary); font-size: 13px; }
+.tone-assignment { color: var(--half-ink); }
+.tone-lecture { color: var(--ink-secondary); }
+.tone-practice { color: var(--accent); }
+.tone-final { color: var(--bad-ink); }
+.tone-review { color: var(--stale-ink); }
+
+.agenda-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr);
+    gap: 32px;
+    margin-top: 32px;
+    align-items: start;
+}
+.agenda-layout h2 { margin: 0 0 12px; gap: 10px; font-size: 19px; font-weight: 700; flex-wrap: wrap; }
+.agenda-layout h2 small { display: flex; align-items: center; gap: 5px; margin-inline-start: auto; color: var(--ok-ink); font-size: 13px; font-weight: 500; }
+#earlier-title svg { color: var(--bad-ink); }
+.agenda-layout h2 span { font-size: 14px; color: var(--ink-secondary); font-weight: 600; }
+.day-list section + section { margin-top: 28px; }
+.agenda-layout ul { list-style: none; padding: 0; margin: 0; }
+.agenda-tasks, .agenda-empty { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.agenda-tasks li { padding: 14px 20px; min-height: 80px; gap: 16px; }
+.agenda-tasks li + li { border-top: 1px solid var(--line); }
+.agenda-tasks li:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.agenda-tasks li:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+.task-copy, .course-jump > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.task-copy strong, .course-jump strong { display: block; font-weight: 600; font-size: 16px; }
+.task-copy > div, .course-jump small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.task-copy time { color: var(--bad-ink); font-weight: 600; white-space: nowrap; }
+.task-copy bdi:first-child { font-weight: 500; color: var(--ink-secondary); }
+.question-numbers { display: inline-block; max-width: 100%; vertical-align: top; }
+.agenda-tasks .is-done { background: var(--ok-bg); }
+.agenda-tasks .is-done > svg, .is-done strong { color: var(--ok-ink); }
+.agenda-tasks .semester-completion { min-height: 44px; flex-shrink: 0; font-size: 14px; }
+.agenda-action, .undated-link { color: var(--accent); background: transparent; min-height: 44px; padding: 0; font-size: 14px; font-weight: 600; gap: 7px; border: 0; }
+.agenda-action:hover, .undated-link:hover { color: var(--accent-hover); text-decoration: underline; }
+.agenda-empty { padding: 22px; color: var(--ink-secondary); }
+.agenda-empty p:first-child { font-size: 17px; color: var(--ink); font-weight: 600; }
+.upcoming-jump {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    width: 100%;
+    padding: 16px 0 0;
+    margin-top: 16px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: transparent;
+    color: var(--accent);
+    text-align: start;
+    font-size: 14px;
+    font-weight: 500;
+}
+.upcoming-jump span { flex: 1; overflow-wrap: anywhere; }
+.upcoming-jump strong { display: block; font-size: 16px; color: var(--ink); margin-top: 4px; }
+.upcoming-jump:hover strong { color: var(--accent); }
+.agenda-tasks .agenda-action { padding-inline: 12px; border-radius: 8px; background: var(--accent-light); }
+.agenda-tasks .agenda-action.tone-review { background: var(--stale-bg); color: var(--stale-ink); }
+.agenda-tasks .agenda-action:hover { background: var(--accent); color: white; text-decoration: none; }
+.agenda-tasks .agenda-action.tone-review:hover { background: var(--stale-ink); }
+.agenda-tasks .is-done .task-copy :is(div,bdi,span) { color: var(--ok-ink); }
+.agenda-tasks .semester-completion input { width: 19px; height: 19px; }
+.course-index .course-jump strong { font-size: 16px; }
+.course-index li:has(.course-jump:hover) { background: color-mix(in srgb, white 46%, transparent); }
+.agenda-empty p { margin: 0; }
+.agenda-empty p + p { margin-top: 6px; color: var(--muted); }
+.course-index li { border-bottom: 1px solid var(--line-strong); }
+.course-index ul { border-top: 1px solid var(--line-strong); }
+.course-line { display: flex; align-items: center; gap: 8px; }
+.course-jump { flex: 1; min-width: 0; border: 0; padding: 15px 0; background: transparent; color: var(--ink); text-align: start; }
+.course-jump strong { font-size: 15px; }
+.date-jump { display: flex; align-items: center; gap: 6px; padding: 4px; min-height: 44px; font-size: 14px; color: var(--accent); font-weight: 500; background: transparent; border: 0; }
+.course-jump:hover strong, .date-jump:hover time { color: var(--accent); text-decoration: underline; }
+.undated-link { margin-top: -8px; font-size: 13px; }
+.course-index > button { margin-top: 8px; }
+@media (max-width: 1070px) {
+    .agenda-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 580px) {
+    .agenda-heading { margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+    .agenda-heading h1 { font-size: 25px; }
+    .agenda-heading p { font-size: 13px; }
+    .agenda-tasks .agenda-action { padding-inline: 9px; }
+    .day-count { display: none; }
+    .day-load { display: flex; }
+    .week-controls .btn { min-width: 44px; padding: 6px; }
+    .week-strip { padding: 4px 0; }
+    .week-strip::before { inset: 4px 0 4px auto; width: calc(100% / 7); }
+    .week-day { padding: 7px 0 3px; font-size: 13px; }
+    .long-weekday { display: none; }
+    .short-weekday { display: inline; }
+    .week-day time { font-size: 20px; }
+    .day-load { gap: 2px; }
+    .day-load i { width: 5px; height: 5px; }
+    .agenda-layout { margin-top: 22px; }
+    .agenda-layout h2 { font-size: 17px; margin-bottom: 9px; }
+    .agenda-tasks li { gap: 10px; padding: 13px 12px; }
+    .agenda-tasks .semester-completion, .agenda-action { font-size: 13px; }
+    .task-copy strong { font-size: 15px; }
+    .agenda-empty { padding: 20px 16px; }
+}
+@media (max-width: 359px) {
+    .agenda-heading { display: grid; }
+    .week-controls button:nth-child(2) { flex: 1; }
+    .agenda-tasks li > svg { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .week-strip::before { transition: transform 230ms cubic-bezier(.2,.85,.25,1); }
+    .agenda-tasks li, .task-copy strong { transition: color 160ms, background-color 160ms; }
+    .day-list { animation: day-change 190ms cubic-bezier(.2,.85,.25,1); }
+    .agenda-action svg { transition: transform 160ms ease-out; }
+    .agenda-action:hover svg { transform: translateX(-3px); }
+    @keyframes day-change {
+        from { transform: translateX(calc(10px * var(--direction))); }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .week-strip::before, .week-day, .week-day *, .day-list, .agenda-action svg {
+        transition: none !important;
+        animation: none !important;
+    }
+}

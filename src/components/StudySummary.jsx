@@ -1,6 +1,5 @@
-import { useExams } from "../context/ExamsContext.jsx";
 import { useVisibleExams } from "../hooks/useVisibleExams.js";
-import { calculateStudySummary, calculateExamScore, daysUntil, formatDisplayDate } from "../utils/examUtils.js";
+import { calculateExamScore, daysUntil, formatDisplayDate } from "../utils/examUtils.js";
 import Icon from "./Icon.jsx";
 
 const examName = (exam) => exam.name || `בחינה ${exam.number}`;
@@ -15,16 +14,12 @@ function ReviewLink({ exam, waiting = false }) {
                 <strong>{examName(exam)}</strong>
                 <small>{exam.questionNumbers.length === 1 ? "שאלה" : "שאלות"} {exam.questionNumbers.join(", ")}</small>
             </span>
-            <span className="practice-link-count">{questionCount(exam.questionCount)}</span>
         </a>
     );
 }
 
-export default function StudySummary() {
-    const { state } = useExams();
+export default function StudySummary({ summary }) {
     const exams = useVisibleExams();
-    const meta = state.subjectMeta[state.activeSubject] || {};
-    const summary = calculateStudySummary(exams, meta);
     const completionByExam = new Map(exams.map((exam) => {
         const { answeredCount, totalMainQuestions } = calculateExamScore(exam);
         return [exam.id, totalMainQuestions ? Math.round(answeredCount / totalMainQuestions * 100) : 0];
@@ -70,14 +65,13 @@ export default function StudySummary() {
                 <div className="practice-lane review-lane">
                     <div className="practice-lane-heading">
                         <span className="practice-lane-icon"><Icon name="repeat" size={20} /></span>
-                        <h2>חזרה על שאלות שלא צלחו</h2>
-                        <span className="practice-lane-status">{summary.reviewQuestions === 1 ? "1 מוכנה" : `${summary.reviewQuestions} מוכנות`}</span>
+                        <h2>חזרה על טעויות</h2>
+                        {!!summary.reviewQuestions && <span className="practice-lane-status">{questionCount(summary.reviewQuestions)}</span>}
                     </div>
                     {summary.readyReviewExams.length ? <>
                         <div className="practice-links">
                             {summary.readyReviewExams.map((exam) => <ReviewLink key={exam.id} exam={exam} />)}
                         </div>
-                        <p className="practice-lane-note">רק השאלות והסעיפים הסגולים</p>
                     </> : upcoming.length ? <>
                         <div className="practice-wait-label"><Icon name="clock" size={14} />
                             <span>{remainingDays === 1 ? "נפתחות מחר" : "נפתחות ב־"} <time dateTime={summary.nextReviewDate}>{formatDisplayDate(summary.nextReviewDate).slice(0, 5)}</time></span>

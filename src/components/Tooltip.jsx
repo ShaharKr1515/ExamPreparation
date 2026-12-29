@@ -11,11 +11,14 @@ export default function Tooltip({ text, children, className, style }) {
     const [dismissed, setDismissed] = useState(false);
     const [position, setPosition] = useState(null);
     const visible = !dismissed && (hovered || focused);
-    const dismissOnClick = (event) => {
+    const toggle = (event) => {
         event.preventDefault();
-        event.currentTarget.blur();
-        setFocused(false);
-        setDismissed(true);
+        if (visible) setDismissed(true);
+        else {
+            setDismissed(false);
+            event.currentTarget.focus({ preventScroll: true });
+            setFocused(true);
+        }
     };
 
     useLayoutEffect(() => {
@@ -38,7 +41,7 @@ export default function Tooltip({ text, children, className, style }) {
             });
         };
         const dismiss = (event) => {
-            if (event.key === "Escape" || event.type === "pointerdown") setDismissed(true);
+            if (event.key === "Escape" || (event.type === "pointerdown" && !triggerRef.current.contains(event.target))) setDismissed(true);
         };
         reposition();
         window.addEventListener("resize", reposition);
@@ -56,14 +59,14 @@ export default function Tooltip({ text, children, className, style }) {
     return <>
         <span ref={triggerRef} className={className} style={style} tabIndex={0}
             aria-label={text} aria-describedby={visible ? id : undefined}
-            onMouseEnter={() => { setDismissed(false); setHovered(true); }}
-            onMouseLeave={() => setHovered(false)}
-            onPointerDown={dismissOnClick}
-            onClick={dismissOnClick}
+            onPointerEnter={event => { if (event.pointerType === "mouse") { setDismissed(false); setHovered(true); } }}
+            onPointerLeave={() => setHovered(false)}
+            onPointerDown={event => event.preventDefault()}
+            onClick={toggle}
             onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") dismissOnClick(event);
+                if (event.key === "Enter" || event.key === " ") toggle(event);
             }}
-            onFocus={() => { if (!dismissed) setFocused(true); }}
+            onFocus={() => { setDismissed(false); setFocused(true); }}
             onBlur={() => setFocused(false)}>
             {children}
         </span>

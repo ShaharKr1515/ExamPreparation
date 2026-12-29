@@ -56,7 +56,7 @@ input,
 select {
     font: inherit;
     padding: 8px 12px;
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--control-line);
     border-radius: var(--radius-sm);
     background: #ffffff;
     color: var(--ink);

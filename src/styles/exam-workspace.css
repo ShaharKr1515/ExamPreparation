@@ -1,5 +1,32 @@
-/* Exam editing surface: inherits the app palette, type, and flat panel language. */
+/* Only exam cards use the original softer study palette. */
 .exam-card {
+    --card-subtle: #f8f9fb;
+    --ink: #202637;
+    --ink-secondary: #485269;
+    --muted: #626d82;
+    --line: #e6e9ef;
+    --line-strong: #cbd2df;
+    --accent: #2855d9;
+    --accent-hover: #2045b4;
+    --accent-light: #edf2ff;
+    --accent-ring: #b2c3f5;
+    --ok-bg: #edf7f1;
+    --ok-ink: #216442;
+    --ok-line: #c3dfce;
+    --ok-border-indicator: #388760;
+    --bad-bg: #fcf0ef;
+    --bad-ink: #a23f37;
+    --bad-line: #edccc8;
+    --bad-border-indicator: #bd5750;
+    --half-bg: #fff5e5;
+    --half-ink: #8b5919;
+    --half-line: #ead8b7;
+    --half-border-indicator: #ad7830;
+    --stale-bg: #f1edfa;
+    --stale-ink: #685098;
+    --stale-line: #dad0ed;
+    --stale-border-indicator: #8870b4;
+
     align-self: start;
 }
 
@@ -373,7 +400,7 @@
 
 .exam-card .q-table input.cell.points.has-default-points::placeholder,
 .exam-card .q-table tbody tr .points-sum-badge.is-default-points :is(.points-sum-label,.points-sum-value,.points-sum-unit) {
-    color: color-mix(in srgb, var(--question-row-ink, var(--ink-secondary)) 55%, var(--card));
+    color: var(--question-row-ink, var(--ink-secondary));
 }
 
 .exam-card .card-question-actions {
@@ -426,4 +453,46 @@
     .exam-card .q-group-box tr:first-child { border-start-start-radius: var(--radius-lg); border-start-end-radius: var(--radius-lg); }
     .exam-card .q-group-box tr:last-child { border-end-start-radius: var(--radius-lg); border-end-end-radius: var(--radius-lg); }
     .exam-card .card-question-actions { padding-inline: 14px; }
+}
+
+.exam-card .question-disclosure {
+    border: 0;
+    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    color: var(--ink-secondary);
+    background: transparent;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+}
+.exam-card .question-disclosure:hover { color: var(--accent); background: var(--card-subtle); }
+.exam-card .question-disclosure svg { transform: rotate(180deg); }
+.exam-card .question-disclosure[aria-expanded=true] svg { transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) {
+    .question-disclosure svg { transition: transform .18s ease-out; }
+}
+.exam-card .cell.exam-name:not(:focus) { text-overflow: ellipsis; }
+.exam-card .q-table .q-fail-badge-wrap { inset-inline-start: -3px; }
+.exam-card .q-table .q-cell-inner { height: auto; }
+.exam-card .q-table tbody tr .timer-cell { gap: 3px; width: 100%; }
+.exam-card .q-table tr .timer-digits { letter-spacing: 0; min-width: 0; }
+.exam-card .q-table tr .timer-btn-wrap { flex: none; }
+.exam-card .timer-btn-wrap:not(:hover,:focus-within) .timer-tooltip,
+.exam-card .retry-tooltip:not(.is-visible) { display: none; }
+.exam-card .q-table tr.row-sub .timer-digits { min-width: 0; }
+@media (min-width: 581px) {
+    .exam-card .q-table :is(td,th):nth-child(4) { width: 124px; }
+    .exam-card .q-table :is(td,th):nth-child(3) { width: max(120px, 24%); }
+}
+@media (max-width: 800px) {
+    .exam-card .question-disclosure { width: 44px; height: 44px; }
+}
+@media (max-width: 580px) {
+    .exam-card .q-table td.q-num .q-num-wrap { flex-wrap: wrap; }
+    .exam-card .q-table tbody tr .timer-cell { flex-wrap: wrap; }
+    .exam-card .card-head-top { gap: 4px; }
+    .exam-card .card-head-end { gap: 0; }
+    .exam-card .retry-tooltip { display: none; }
+    .exam-card .q-table-wrap .q-group-box tr.row-sub td { border-top: 0; }
 }

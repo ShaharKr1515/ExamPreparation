@@ -1,4 +1,5 @@
 import { db } from "../db/database.js";
+import { listSemesterEvents } from './semesterService.js';
 
 /**
  * Data access for subjects, exams and questions.
@@ -12,7 +13,7 @@ const QUESTION_COUNT = 5;
 
 export function listSubjects() {
     return db
-        .prepare("SELECT id, name, study_start_date, final_exam_date, planned_exam_count FROM subjects ORDER BY id")
+        .prepare("SELECT * FROM subjects ORDER BY id")
         .all();
 }
 
@@ -36,6 +37,10 @@ export function createSubject(name, { examCount = 0, studyStartDate = "", finalE
         exams.push(createExam(subjectId, `בחינה ${i}`, QUESTION_COUNT));
     }
     return { subject: db.prepare("SELECT * FROM subjects WHERE id = ?").get(subjectId), exams };
+}
+
+export function setSubjectArchived(id, archived) {
+    db.prepare("UPDATE subjects SET archived = ? WHERE id = ?").run(Number(archived), id);
 }
 
 /** Update the study start / final exam dates of a subject (subject-level data). */
@@ -739,16 +744,10 @@ export function getFullState() {
         e.subject = subjNameById.get(e.subjectId) || "";
     }
 
-    // Suggested active tab: the first subject that still has at least one exam, else the first subject.
+    // Suggest a non-archived subject for clients that open on a subject tab.
     const subjectsWithExams = new Set(exams.map((e) => e.subjectId));
-    let activeSubject = null;
-    for (const s of subjects) {
-        if (subjectsWithExams.has(Number(s.id))) {
-            activeSubject = s.name;
-            break;
-        }
-    }
-    if (!activeSubject && subjects.length > 0) activeSubject = subjects[0].name;
+    const active = subjects.filter(s => !s.archived);
+    const activeSubject = (active.find(s => subjectsWithExams.has(Number(s.id))) || active[0])?.name ?? null;
 
     // Subject-level data keyed by display name (dates + planned exam count, used later
     // to derive recommended due dates on the frontend).
@@ -756,9 +755,12 @@ export function getFullState() {
     for (const s of subjects) {
         const actualCount = exams.filter((e) => e.subjectId === Number(s.id)).length;
         subjectMeta[s.name] = {
+            archived: Boolean(s.archived),
             studyStartDate: s.study_start_date || "",
             finalExamDate: s.final_exam_date || "",
             plannedExamCount: actualCount || Number(s.planned_exam_count) || 0,
+            semesterStartDate: s.semester_start_date || '',
+            semesterEndDate: s.semester_end_date || '',
         };
     }
 
@@ -767,5 +769,6 @@ export function getFullState() {
         exams,
         activeSubject,
         subjectMeta,
+        semesterEvents: listSemesterEvents(),
     };
 }

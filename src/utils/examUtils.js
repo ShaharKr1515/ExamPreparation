@@ -85,6 +85,26 @@ export function calculateExamTargetDates(studyStartDate, finalExamDate, examCoun
     return result;
 }
 
+/** Each main question is listed once per lane, using the earliest unfinished section for review. */
+export function practiceQuestions(exam) {
+    const initial = [];
+    const reviews = [];
+    const questions = exam.questions || [];
+    let number = 0;
+    for (let i = 0; i < questions.length; i++) {
+        if (questions[i].sub) continue;
+        number++;
+        const sections = [];
+        for (let j = i + 1; j < questions.length && questions[j].sub; j++) sections.push(questions[j]);
+        const dates = (sections.length ? sections : [questions[i]])
+            .filter(q => q.success !== "yes").map(q => parseUtcDay(q.date));
+        if (dates.includes(null)) initial.push(number);
+        const attempted = dates.filter(day => day !== null);
+        if (attempted.length) reviews.push({ number, date: dayToUtcStr(Math.min(...attempted) + 3) });
+    }
+    return { initial, reviews };
+}
+
 /** Subject overview; first attempts follow exam targets, retries follow the three-day wait. */
 export function calculateStudySummary(exams = [], meta = {}, today = todayStr()) {
     const counts = { yes: 0, half: 0, no: 0, unattempted: 0 };
@@ -98,28 +118,11 @@ export function calculateStudySummary(exams = [], meta = {}, today = todayStr())
         const score = calculateExamScore(exam);
         Object.keys(counts).forEach((key) => { counts[key] += score.counts[key]; });
         const examTarget = { id: exam.id, name: exam.name || "", number: index + 1, dueDate: targetDates[index] };
-        let initialQuestions = 0;
-        let questionNumber = 0;
-        const reviewDates = [];
-        const reviewNumbers = [];
-        const questions = exam.questions || [];
-        for (let i = 0; i < questions.length; i++) {
-            if (questions[i].sub) continue;
-            questionNumber++;
-            const sections = [];
-            for (let j = i + 1; j < questions.length && questions[j].sub; j++) sections.push(questions[j]);
-            const attempts = sections.length ? sections : [questions[i]];
-            const unfinished = attempts.filter((q) => q.success !== "yes");
-            if (unfinished.some((q) => parseUtcDay(q.date) === null)) initialQuestions++;
-            const retryDays = unfinished.map((q) => parseUtcDay(q.date))
-                .filter((day) => day !== null).map((day) => day + 3);
-            if (retryDays.length) {
-                const retryDay = Math.min(...retryDays);
-                reviewDates.push(dayToUtcStr(retryDay));
-                reviewNumbers.push(questionNumber);
-                if (todayDay !== null && retryDay <= todayDay) reviewQuestions++;
-            }
-        }
+        const { initial, reviews } = practiceQuestions(exam);
+        const initialQuestions = initial.length;
+        const reviewDates = reviews.map(review => review.date);
+        const reviewNumbers = reviews.map(review => review.number);
+        if (todayDay !== null) reviewQuestions += reviewDates.filter(date => date <= today).length;
         if (initialQuestions) {
             initialExams.push(examTarget);
             if (examTarget.dueDate) practiceTargets.push({ exam: examTarget, type: "initial", questions: initialQuestions });

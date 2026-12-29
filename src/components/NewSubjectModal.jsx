@@ -1,42 +1,17 @@
-import React, { useEffect, useId, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
+import Dialog from "./Dialog.jsx";
 import { useExams } from "../context/ExamsContext.jsx";
 import SaveFeedback from "./SaveFeedback.jsx";
 
 /** Modal for creating a subject: name, number of exams to create, and the study dates. */
-export default function NewSubjectModal({ onClose }) {
+export default function NewSubjectModal({ onClose, onCreated }) {
     const { addSubject } = useExams();
     const [name, setName] = useState("");
     const [examCount, setExamCount] = useState(1);
     const [studyStartDate, setStudyStartDate] = useState("");
     const [finalExamDate, setFinalExamDate] = useState("");
-    const [isClosing, setIsClosing] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [creationError, setCreationError] = useState(false);
-    const nameRef = useRef(null);
-    const dialogRef = useRef(null);
-    const closeTimer = useRef(null);
-    const titleId = useId();
-
-    useEffect(() => {
-        const launcher = document.activeElement;
-        const dialog = dialogRef.current;
-        dialog.showModal();
-        nameRef.current?.focus();
-        return () => {
-            clearTimeout(closeTimer.current);
-            dialog.close();
-            if (launcher?.isConnected) launcher.focus();
-        };
-    }, []);
-
-    const handleClose = () => {
-        if (isClosing || isSubmitting) return;
-        setIsClosing(true);
-        closeTimer.current = setTimeout(() => {
-            onClose();
-        }, 180);
-    };
 
     async function submit(e) {
         e.preventDefault();
@@ -44,45 +19,23 @@ export default function NewSubjectModal({ onClose }) {
         if (!trimmed || isSubmitting) return;
         setIsSubmitting(true);
         setCreationError(false);
-        const created = await addSubject(trimmed, { examCount, studyStartDate, finalExamDate });
+        const created = await addSubject(trimmed, { examCount: Number(examCount), studyStartDate, finalExamDate });
         setIsSubmitting(false);
-        if (created) onClose();
+        if (created) onCreated(Number(examCount));
         else setCreationError(true);
     }
 
-    return createPortal(
-        <dialog
-            ref={dialogRef}
-            aria-labelledby={titleId}
-            className={`modal-backdrop ${isClosing ? "is-closing" : "is-entering"}`}
-            onCancel={(e) => { e.preventDefault(); handleClose(); }}
-            onKeyDown={(e) => {
-                if (e.key !== "Tab") return;
-                const controls = [...e.currentTarget.querySelectorAll("input:not(:disabled), button:not(:disabled)")];
-                const first = controls[0];
-                const last = controls[controls.length - 1];
-                if ((!e.shiftKey && document.activeElement === last) || (e.shiftKey && document.activeElement === first)) {
-                    e.preventDefault();
-                    (e.shiftKey ? last : first)?.focus();
-                }
-            }}
-            onMouseDown={(e) => e.target === e.currentTarget && handleClose()}
-        >
-            <form
-                className={`subject-modal ${isClosing ? "is-closing" : "is-entering"}`}
-                onSubmit={submit}
-                aria-label="יצירת מקצוע חדש"
-            >
-                <h2 id={titleId}>מקצוע חדש</h2>
+    return <Dialog title="מקצוע חדש" onClose={onClose} busy={isSubmitting}>
+            <form onSubmit={submit} aria-label="יצירת מקצוע חדש">
 
                 <label className="field">
                     <span>שם המקצוע</span>
                     <input
-                        ref={nameRef}
+                        data-initial-focus
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="למשל: מתמטיקה, אנגלית…"
+                        placeholder="למשל, אלגברה לינארית"
                         aria-label="שם המקצוע"
                         required
                         disabled={isSubmitting}
@@ -90,19 +43,22 @@ export default function NewSubjectModal({ onClose }) {
                 </label>
 
                 <label className="field">
-                    <span>כמה בחינות ליצור</span>
+                    <span>מספר בחינות לתרגול</span>
                     <input
                         type="number"
                         min={0}
                         max={50}
                         value={examCount}
-                        onChange={(e) => setExamCount(Math.max(0, Math.min(50, Number(e.target.value) || 0)))}
+                        onChange={e => setExamCount(e.target.value)}
                         aria-label="מספר בחינות ליצירה"
                         disabled={isSubmitting}
                     />
                 </label>
 
-                <div className="field-row">
+                <small>ללמידה בסמסטר בלבד אפשר להזין 0.</small>
+                <fieldset>
+                    <legend>תאריכי התרגול · רשות</legend>
+                    <div className="field-row">
                     <label className="field">
                         <span>תאריך התחלת לימודים</span>
                         <input
@@ -125,15 +81,14 @@ export default function NewSubjectModal({ onClose }) {
                             disabled={isSubmitting}
                         />
                     </label>
-                </div>
-
+                    </div>
+                </fieldset>
                 {isSubmitting && <SaveFeedback />}
                 {creationError && <p role="alert">לא ניתן ליצור את המקצוע. בדוק את השם והתאריכים ונסה שוב.</p>}
-                <div className="modal-actions">
-                    <button type="submit" className="btn primary" disabled={isSubmitting}>{isSubmitting ? "יוצר מקצוע…" : "+ יצירת מקצוע"}</button>
-                    <button type="button" className="btn ghost" onClick={handleClose} disabled={isSubmitting}>ביטול</button>
+                <div className="dialog-actions">
+                    <button type="submit" className="btn primary" disabled={isSubmitting || !name.trim()}>{isSubmitting ? "יוצר מקצוע…" : "יצירת מקצוע"}</button>
+                    <button type="button" className="btn ghost" onClick={onClose} disabled={isSubmitting}>ביטול</button>
                 </div>
             </form>
-        </dialog>, document.body
-    );
+        </Dialog>;
 }

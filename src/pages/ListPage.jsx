@@ -13,7 +13,18 @@ export default function ListPage() {
     const [enteringExamIds, setEnteringExamIds] = useState(() => new Set());
     const [highlightedExamId, setHighlightedExamId] = useState(() => window.location.hash.slice(1));
 
+    function clearHighlight() {
+        setHighlightedExamId(null);
+        window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+
     useEffect(() => {
+        // A dashboard link mounts this list after the URL has changed.
+        const target = document.getElementById(window.location.hash.slice(1));
+        if (target?.classList.contains("exam-card")) {
+            target.focus({ preventScroll: true });
+            target.scrollIntoView({ block: "start" });
+        }
         const highlightExamTarget = () => setHighlightedExamId(window.location.hash.slice(1));
         const dismissExamTarget = (event) => {
             const hash = window.location.hash;
@@ -23,8 +34,7 @@ export default function ListPage() {
             if (event.type === "keydown" && event.key !== "Escape") return;
             if (event.type === "pointerdown" && exam.contains(event.target)) return;
             // Explicit state clears the highlight even when the browser retains :target.
-            setHighlightedExamId(null);
-            window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+            clearHighlight();
             if (document.activeElement === exam) exam.blur();
         };
         document.addEventListener("pointerdown", dismissExamTarget);
@@ -66,7 +76,7 @@ export default function ListPage() {
     return (
         <section className="exam-list-section" aria-labelledby="exam-list-title">
             <div className="exam-list-heading">
-                <div><h2 id="exam-list-title">בחינות התרגול <span className="exam-list-count">{visible.length}</span></h2><p>עדכן את התוצאות בכל שאלה ועקוב אחר ההתקדמות שלך.</p></div>
+                <h2 id="exam-list-title">בחינות התרגול {!!visible.length && <span className="exam-list-count">{visible.length}</span>}</h2>
                 <AddExamCard />
             </div>
             <div className="table-card">
@@ -77,6 +87,7 @@ export default function ListPage() {
                             exam={exam}
                             isEntering={enteringExamIds.has(exam.id)}
                             isHighlighted={highlightedExamId === `exam-${exam.id}`}
+                            onCollapse={clearHighlight}
                         />
                     ))}
                     {visible.length === 0 && (

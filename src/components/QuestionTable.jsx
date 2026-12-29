@@ -1,3 +1,5 @@
+import { useConfirm } from "./Dialog.jsx";
+import Tooltip from "./Tooltip.jsx";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useExams } from "../context/ExamsContext.jsx";
 import {
@@ -100,54 +102,9 @@ function formatFailCountTooltip(count, isSub = false) {
 
 /** Badge showing number of unsuccessful attempts with animated explanation tooltip on hover. */
 function FailCountBadge({ count, isSub = false }) {
-    const [isHovered, setIsHovered] = useState(false);
-    const [isFocused, setIsFocused] = useState(false);
-    const [isDismissed, setIsDismissed] = useState(false);
-
-    const tooltipText = formatFailCountTooltip(count, isSub);
-    const isVisible = !isDismissed && (isHovered || isFocused);
-
-    const handleDismiss = (e) => {
-        e.currentTarget.blur();
-        setIsDismissed(true);
-        setIsFocused(false);
-    };
-
-    return (
-        <div
-            className={`q-fail-badge-wrap ${isSub ? "q-fail-badge-wrap-sub" : ""}`}
-            onMouseEnter={() => {
-                setIsDismissed(false);
-                setIsHovered(true);
-            }}
-            onMouseLeave={() => {
-                setIsHovered(false);
-                setIsDismissed(false);
-            }}
-        >
-            <span
-                className="q-fail-count-badge"
-                tabIndex={0}
-                role="status"
-                aria-label={tooltipText}
-                onClick={handleDismiss}
-                onPointerDown={handleDismiss}
-                onFocus={() => {
-                    if (!isDismissed) setIsFocused(true);
-                }}
-                onBlur={() => setIsFocused(false)}
-            >
-                {count}
-            </span>
-            <div
-                className={`q-fail-tooltip ${isVisible ? "is-visible" : ""}`}
-                role="tooltip"
-                aria-hidden={!isVisible}
-            >
-                {tooltipText}
-            </div>
-        </div>
-    );
+    return <div className={`q-fail-badge-wrap ${isSub ? "q-fail-badge-wrap-sub" : ""}`}>
+        <Tooltip className="q-fail-count-badge" text={formatFailCountTooltip(count, isSub)}>{count}</Tooltip>
+    </div>;
 }
 
 /** Button shown near the question number when purple (stale attempt). */
@@ -551,7 +508,7 @@ function QuestionRow({
                                 title="שאלה זו לא נכללת בשקלול הציון (בחירה: חושבו השאלות עם הניקוד הגבוה ביותר)"
                                 aria-label="שאלה זו לא נכללת בציון"
                             >
-                                לא שוקלל
+                                מחוץ לציון
                             </span>
                         )}
                         {q.sub ? (
@@ -578,6 +535,8 @@ export default function QuestionTable({ exam, questionStatusMap = {}, defaultQue
     const mainQuestions = exam.questions.filter((q) => !q.sub);
     const canRemove = mainQuestions.length > 1;
     const [isModifyingCount, setIsModifyingCount] = useState(false);
+    const [countError, setCountError] = useState("");
+    const confirmAction = useConfirm();
 
     const [prevExamId, setPrevExamId] = useState(exam.id);
     const [prevQuestions, setPrevQuestions] = useState(exam.questions);
@@ -619,7 +578,7 @@ export default function QuestionTable({ exam, questionStatusMap = {}, defaultQue
         if (!question) return;
         if (questionHasRecordedData(question)) {
             const label = labels[qi]?.aria || "הסעיף";
-            if (!window.confirm(`למחוק את ${label}? הנתונים שהזנת בסעיף יימחקו.`)) return;
+            if (!await confirmAction(`למחוק את ${label}?`, "נתוני התרגול של הסעיף יימחקו לצמיתות.")) return;
         }
         setExitingIds((prev) => new Set([...prev, qId]));
 
@@ -641,12 +600,13 @@ export default function QuestionTable({ exam, questionStatusMap = {}, defaultQue
 
     const handleAddQuestion = async () => {
         if (isModifyingCount) return;
+        setCountError("");
         setIsModifyingCount(true);
         try {
             await addMainQuestion(exam.id);
         } catch (err) {
             console.error("Failed to add question:", err);
-            alert("שגיאה בהוספת שאלה. אם השרת פועל בטרמינל נפרד, יש להפעיל אותו מחדש כדי שיטען את הנתיבים החדשים.\n\n" + (err?.message || ""));
+            setCountError("הוספת השאלה נכשלה. אפשר לנסות שוב.");
         } finally {
             setIsModifyingCount(false);
         }
@@ -667,13 +627,11 @@ export default function QuestionTable({ exam, questionStatusMap = {}, defaultQue
 
         if (hasSubQuestions || hasData) {
             const questionNumber = mainQuestions.length;
-            const confirmMsg = `למחוק את שאלה ${questionNumber}? כל הנתונים והסעיפים שלה יימחקו.`;
-            if (!window.confirm(confirmMsg)) {
-                return;
-            }
+            if (!await confirmAction(`למחוק את שאלה ${questionNumber}?`, "כל הנתונים והסעיפים של השאלה יימחקו לצמיתות.")) return;
         }
 
         setIsModifyingCount(true);
+        setCountError("");
         const affectedIds = affectedQuestions.map((q) => q.id);
 
         setExitingIds((prev) => new Set([...prev, ...affectedIds]));
@@ -683,7 +641,7 @@ export default function QuestionTable({ exam, questionStatusMap = {}, defaultQue
             await removeLastMainQuestion(exam.id);
         } catch (err) {
             console.error("Failed to remove question:", err);
-            alert("שגיאה בהסרת שאלה. אם השרת פועל בטרמינל נפרד, יש להפעיל אותו מחדש כדי שיטען את הנתיבים החדשים.\n\n" + (err?.message || ""));
+            setCountError("הסרת השאלה נכשלה. אפשר לנסות שוב.");
         } finally {
             setExitingIds((prev) => {
                 const next = new Set(prev);
@@ -834,6 +792,7 @@ export default function QuestionTable({ exam, questionStatusMap = {}, defaultQue
                 })}
             </div>
 
+            {countError && <p className="semester-error" role="alert">{countError}</p>}
             <div className="card-question-actions">
                 <button
                     type="button"

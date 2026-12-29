@@ -31,6 +31,15 @@ router.patch("/:id/dates", (req, res) => {
     res.json(svc.findSubjectByName(String(req.params.id)));
 });
 
+router.patch("/:id/archive", (req, res) => {
+    const subject = svc.findSubjectByName(req.params.id);
+    if (!subject) return res.status(404).json({ error: "Unknown subject" });
+    const archived = req.body?.archived;
+    if (typeof archived !== "boolean") return res.status(400).json({ error: "Expected archived boolean" });
+    svc.setSubjectArchived(subject.id, archived);
+    res.json({ archived });
+});
+
 // Rename a subject (identified by its current display name, like the rest of the API).
 router.patch("/:id", (req, res) => {
     const subject = svc.findSubjectByName(String(req.params.id ?? ""));

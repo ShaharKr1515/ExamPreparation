@@ -17,7 +17,7 @@ A personal exam-preparation tracker. A student organizes work into **subjects**,
 1. **Mastery tracking** — record, per question, whether it was solved (success / failure), when it was last attempted, and its point value, so the student can see exactly which questions still need work.
 2. **Scheduling toward exam day** — pace study so each planned exam gets done before a recommended due date that leads up to the subject's final exam date.
 
-Success means the student can look at one screen per subject and know both *what is not yet mastered* and *what should be worked on next*. (Both jobs confirmed as co-equal.)
+The daily plan combines work across active subjects. Students can see what to do on a chosen day, then open a subject to work on individual questions or edit its schedule.
 
 ## Positioning
 
@@ -25,7 +25,7 @@ The distinguishing mechanism is coupling **per-question mastery state** with **a
 
 ## Operating Context
 
-- Desktop use is the intended workflow. Mobile adaptation is deferred.
+- Students can check the daily plan, manage subjects and record progress on desktop and phone browsers.
 - The subject summary gives recommended deadlines and mastery gaps equal prominence.
 - Single local deployment. The student runs one instance against their own data; there are no accounts, logins, or sync.
 - Data lives in a local SQLite file (`data/exampreparation.db` by default). No cloud dependency.
@@ -35,6 +35,8 @@ The distinguishing mechanism is coupling **per-question mastery state** with **a
 ## Capabilities and Constraints
 
 Confirmed functionality:
+- The home page shows lectures, assignments, finals, recommended practice dates and question reviews for a selected day. Today also shows unfinished earlier work. Semester completion can be toggled from the plan.
+- New and existing subjects start active. Archiving hides a subject from the plan without deleting its history. Students can restore archived subjects through the subject menu.
 - Subjects contain exams; newly created exams start with 5 questions by default, and students can add or remove questions per exam (minimum 1 question) using the action buttons below each question table.
 - Each question tracks three fields: success (`yes` / `no` / unset), last-attempt date, and points.
 - Each subject stores a study-start date, a final-exam date, and a planned exam count.
@@ -62,6 +64,14 @@ Absences future work must **not** fabricate: no testimonials, customer names, us
 2. **Local, private, single-student.** Keep data on-device for one student. Do not introduce accounts, sync, or multi-user features as a side effect of other work.
 3. **Derive, don't store, what can be computed.** Anything recomputable from the source inputs (e.g., recommended due-dates) is derived at render time and never persisted as separate state.
 4. **The interface speaks Hebrew.** All copy and layout direction serve a Hebrew-speaking student; RTL is expected.
+
+## Semester learning extension
+
+The app also supports students currently taking a course. Every subject has a semester-learning view beside exam preparation. The semester view accepts independent start/end dates and manually entered lectures and assignment deadlines, each with a completion checkbox. Subjects with no exams can use it.
+
+The student compares calendar time elapsed (striped fill) with the date of their latest completed event (solid fill), moving right to left. Student progress is a date position, not a count of completed tasks. Earlier unfinished assignments remain flagged even when a later event is completed. Overdue assignments and gaps are deduplicated in an attention list. Undoing completion recomputes progress.
+
+This extension retains Hebrew RTL, desktop priority, single-user local SQLite, and independent exam pacing. One semester per subject and manual event entry are builder decisions for v1; recurrence, imports, and semester history remain outside scope. Semester events use stable subject IDs and cascade on subject deletion and clear-all.
 
 ## Accessibility & Inclusion
 

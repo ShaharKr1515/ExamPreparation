@@ -9,11 +9,22 @@ A small, single-user study tracker for planning practice exams and recording que
 - Derived practice-exam scheduling based on study dates and planned exam counts
 - Question and sub-question tracking, including outcomes, points, attempt dates, and retry counts
 - Per-question timers that persist with the rest of the study data
+- A semester workspace for lecture and assignment dates, completion, elapsed time, and unfinished assignments
+- A daily plan across active subjects with a Sunday–Saturday week selector and direct links to practice questions
+- Reversible subject archiving, responsive phone layouts, and reduced-motion support
 - Node test suite for scheduling, countdowns, layout copying, and retry behavior
 - Multi-stage Docker image with persistent SQLite storage
 - GitHub Actions publishing to the GitHub Container Registry (GHCR) after tests and a production build pass
 
 The interface is in Hebrew and uses a right-to-left layout.
+
+## Daily plan
+
+With subjects saved, the app opens on **יומן הלמידה**. Choose a day to see its lectures, assignments, practice exams, reviews, and finals. Today's list also includes unfinished work from earlier days. Mark semester events complete directly in the list. Practice and review entries update when you record answers in the linked exam.
+
+The active subject index shows each subject's next scheduled item. Select its date to jump to that day or its name to open the subject. In the subject settings menu, use **העברה לארכיון** to hide a subject from the plan. Open **ארכיון** to restore it. Existing subjects start active and archiving keeps all study data.
+
+Restart the Express server after updating so the SQLite migration and archive endpoint are available.
 
 ## Architecture
 
@@ -121,4 +132,14 @@ vite.config.js       Vite configuration and development API proxy
 - `GET /api/state` returns the complete application state.
 - `/api/subjects` provides subject create, update, and delete operations.
 - `/api/exams` provides exam and question operations, including layout copying and timer updates.
+- `PATCH /api/subjects/:name/semester` saves independent semester start/end dates.
+- `/api/subjects/:name/semester/events` creates lecture or assignment events; `PATCH` and `DELETE` on `/:id` edit or remove them.
 - `POST /api/clear-all` clears all stored study data.
+
+## Semester learning
+
+Select a subject, then choose **למידה בסמסטר**. Set its semester dates and add lectures or assignment deadlines manually. Semester dates are separate from exam-study dates; subjects can use the semester view with zero practice exams.
+
+The timeline runs right to left. Assignment arrows sit above it and lecture arrows below. Stripes show calendar time elapsed; the solid fill reaches the date of the latest completed event, even when earlier assignments remain unfinished. This percentage represents a position in the semester, not the share of tasks completed. Toggle the checkbox or its event label to complete/uncomplete it. Current status text stays beside the checkbox.
+
+Overdue assignments and unfinished assignments behind the student's position remain visible in the attention list. Same-day events use stacked labels while arrows keep their true dates. Use the editable list below the timeline to change titles/dates or delete events. Everything persists in the same local SQLite database. Existing databases are upgraded automatically without changing exam plans.

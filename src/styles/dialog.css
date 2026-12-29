@@ -1,0 +1,98 @@
+/* A native modal keeps focus and Escape behavior consistent, even on short screens. */
+body:has(dialog[open]) #root { overflow: hidden; }
+.study-dialog {
+    --gutter: 26px;
+    width: min(460px, calc(100% - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0;
+    color: var(--ink);
+    background: var(--card);
+    box-shadow: var(--shadow-modal);
+    border: 0;
+    border-radius: var(--radius-lg);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.study-dialog::backdrop { background: rgb(10 19 39 / 58%); }
+.dialog-body { padding: 18px var(--gutter) var(--gutter); }
+.dialog-body header, .dialog-actions, .subject-operations, .copy-heading, .field-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+}
+.dialog-body header { margin-bottom: 16px; }
+.dialog-body h2 { margin: 0; font-size: 21px; }
+.dialog-body :is(form, label) { display: grid; gap: 6px; min-width: 0; }
+.dialog-body form { gap: 16px; }
+.dialog-body label, .dialog-body legend { font-size: 14px; font-weight: 600; color: var(--ink-secondary); }
+.dialog-body input { width: 100%; min-width: 0; height: 44px; font-weight: 400; font-size: 16px; }
+.dialog-body input[type=date] { direction: ltr; }
+.dialog-body p { line-height: 1.7; margin: 0; color: var(--ink-secondary); }
+.dialog-body small { font-size: 13px; color: var(--muted); }
+.dialog-body .field + small { margin-top: -12px; }
+.dialog-body fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.dialog-body legend { margin-bottom: 8px; padding: 0; color: var(--muted); font-weight: 400; }
+.field-row label { flex: 1; }
+.dialog-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-inline-end: -10px;
+    background: transparent;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+}
+.dialog-close:hover { background: var(--card-subtle); color: var(--ink); }
+.dialog-actions, .subject-operations { flex-wrap: wrap; gap: 8px; }
+.dialog-actions { justify-content: start; margin-top: 6px; }
+.dialog-body > p + .dialog-actions { margin-top: 24px; }
+.subject-operations { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 16px; }
+.dialog-body .btn { min-height: 44px; font-size: 14px; }
+.dialog-body .danger, .dialog-body [role=alert] { color: var(--bad-ink); }
+.dialog-body .danger { background: transparent; }
+.dialog-body .danger:hover { background: var(--bad-bg); }
+.dialog-body .destructive { color: white; background: var(--bad-ink); }
+.dialog-body .destructive:hover { background: #771e18; }
+.dialog-body .btn:disabled { opacity: .55; box-shadow: none; transform: none; }
+.dialog-body input:focus { outline: 2px solid var(--accent-ring); outline-offset: 1px; box-shadow: none; }
+.copy-heading { margin-bottom: -12px; }
+.copy-heading button { cursor: pointer; }
+.copy-targets { max-height: 32dvh; overflow-y: auto; border-block: 1px solid var(--line); }
+.copy-targets label {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+.copy-targets label + label { border-top: 1px solid var(--line); }
+.copy-targets label:has(:checked) { background: var(--accent-light); color: var(--accent-hover); }
+.copy-targets input { width: 19px; height: 19px; margin: 0; accent-color: var(--accent); }
+.copy-targets small { color: var(--bad-ink); }
+.dialog-body .overwrite { background: var(--bad-bg); padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+@media (max-width: 520px) {
+    .study-dialog {
+        --gutter: 20px;
+        margin: auto 0 0;
+        width: 100%;
+        border-radius: 18px 18px 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    .field-row { flex-direction: column; align-items: stretch; }
+    .dialog-actions .primary, .dialog-actions .destructive { flex: 1; }
+    .subject-operations .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .study-dialog[open] { animation: dialog-arrive .23s cubic-bezier(.16,1,.3,1); }
+    .study-dialog[open]::backdrop { animation: dialog-dim .18s ease-out; }
+    @keyframes dialog-arrive { from { opacity: .5; transform: translateY(16px); } }
+    @keyframes dialog-dim { from { background: transparent; } }
+}

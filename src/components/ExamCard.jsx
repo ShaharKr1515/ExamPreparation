@@ -1,4 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import Icon from "./Icon.jsx";
+import { useConfirm } from "./Dialog.jsx";
 import { useExams } from "../context/ExamsContext.jsx";
 import QuestionTable from "./QuestionTable.jsx";
 import ExamSummaryRow from "./ExamSummaryRow.jsx";
@@ -6,30 +8,26 @@ import CopyLayoutModal from "./CopyLayoutModal.jsx";
 import { calculateExamScore, calculateExamTargetDates, daysSince, dueLabel, formatDisplayDate, subjectKey } from "../utils/examUtils.js";
 
 /** A list-view card: editable name header + recommended due date + question table. */
-export default function ExamCard({ exam, isEntering, isHighlighted }) {
+export default function ExamCard({ exam, isEntering, isHighlighted, onCollapse }) {
     const { state, renameExam, removeExam } = useExams();
     const [isExiting, setIsExiting] = useState(false);
     const [isCopyModalOpen, setIsCopyModalOpen] = useState(false);
+    const [collapsed, setCollapsed] = useState(false);
+    useEffect(() => {
+        if (isHighlighted) setCollapsed(false);
+    }, [isHighlighted]);
 
-    const handleDelete = () => {
+    const confirmAction = useConfirm();
+    const handleDelete = async () => {
         if (isExiting) return;
-        const examTitle = exam.name?.trim() ? `"${exam.name}"` : "זו";
-        if (!window.confirm(`האם למחוק את בחינה ${examTitle}? כל השאלות והנתונים שלה יימחקו.`)) {
-            return;
-        }
+        if (!await confirmAction("למחוק את הבחינה?", <>כל השאלות ונתוני התרגול של <bdi>{exam.name || `בחינה ${examNumber}`}</bdi> יימחקו לצמיתות.</>)) return;
         setIsExiting(true);
         setTimeout(() => {
             removeExam(exam.id);
         }, 220);
     };
 
-    const handleCopyLayout = () => {
-        if (siblings.length <= 1) {
-            alert("אין בחינות נוספות במקצוע זה להעתקת המבנה.\nכדי להעתיק את המבנה, יש להוסיף תחילה בחינות נוספות למקצוע.");
-            return;
-        }
-        setIsCopyModalOpen(true);
-    };
+    const handleCopyLayout = () => setIsCopyModalOpen(true);
 
     // Recommended due date for this exam's position under its subject (derived, not stored).
     const metaKey = Object.keys(state.subjectMeta || {}).find(
@@ -86,6 +84,7 @@ export default function ExamCard({ exam, isEntering, isHighlighted }) {
                         <input
                             type="text"
                             className="cell exam-name"
+                            title={exam.name}
                             placeholder={`שם בחינה ${examNumber || ""}`}
                             value={exam.name}
                             aria-label={`שם בחינה ${examNumber || ""}`}
@@ -99,6 +98,16 @@ export default function ExamCard({ exam, isEntering, isHighlighted }) {
                     </div>
 
                     <div className="card-head-end">
+                        <button type="button" className="question-disclosure"
+                            aria-label={`${collapsed ? "הצגת" : "הסתרת"} השאלות של ${exam.name || `בחינה ${examNumber}`}`}
+                            aria-controls={`questions-${exam.id}`} aria-expanded={!collapsed}
+                            title={collapsed ? "הצגת שאלות" : "הסתרת שאלות"}
+                            onClick={() => {
+                                if (!collapsed && isHighlighted) onCollapse();
+                                setCollapsed(!collapsed);
+                            }}>
+                            <Icon name="chevron" size={16} />
+                        </button>
                         <button
                             type="button"
                             className="copy-layout-btn"
@@ -106,20 +115,7 @@ export default function ExamCard({ exam, isEntering, isHighlighted }) {
                             aria-label={`העתקת מבנה שאלות מבחינה ${exam.name || (examNumber ? `מספר ${examNumber}` : "")}`}
                             onClick={handleCopyLayout}
                         >
-                            <svg
-                                width="15"
-                                height="15"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                            </svg>
+                            <Icon name="copy" size={15} />
                         </button>
                         <button
                             type="button"
@@ -128,19 +124,7 @@ export default function ExamCard({ exam, isEntering, isHighlighted }) {
                             aria-label={`מחיקת בחינה ${exam.name || (examNumber ? `מספר ${examNumber}` : "")}`}
                             onClick={handleDelete}
                         >
-                            <svg
-                                width="15"
-                                height="15"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6" />
-                            </svg>
+                            <Icon name="trash" size={15} />
                         </button>
                     </div>
                 </div>
@@ -151,27 +135,7 @@ export default function ExamCard({ exam, isEntering, isHighlighted }) {
                         role="status"
                         aria-label={`יעד מומלץ: ${formatDisplayDate(dueDate)}${relLabel ? ` (${relLabel})` : ""}`}
                     >
-                        <span className="due-icon" aria-hidden="true">
-                            {dueTone === "overdue" ? (
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <line x1="12" y1="8" x2="12" y2="12" />
-                                    <line x1="12" y1="16" x2="12.01" y2="16" />
-                                </svg>
-                            ) : dueTone === "today" ? (
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <polyline points="12 6 12 12 16 14" />
-                                </svg>
-                            ) : (
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                                    <line x1="16" y1="2" x2="16" y2="6" />
-                                    <line x1="8" y1="2" x2="8" y2="6" />
-                                    <line x1="3" y1="10" x2="21" y2="10" />
-                                </svg>
-                            )}
-                        </span>
+                        <Icon className="due-icon" name={dueTone === "overdue" ? "warning" : dueTone === "today" ? "clock" : "calendar"} size={13} />
                         <span className="due-main">יעד מומלץ: <strong dir="ltr">{formatDisplayDate(dueDate)}</strong></span>
                         {relLabel && <span className="due-rel">{relLabel}</span>}
                     </div>
@@ -181,12 +145,14 @@ export default function ExamCard({ exam, isEntering, isHighlighted }) {
             {/* Summary Row under the header */}
             <ExamSummaryRow exam={exam} summary={summary} />
 
-            <QuestionTable
-                exam={exam}
-                questionStatusMap={summary.questionStatusMap}
-                defaultQuestionPoints={summary.defaultQuestionPoints}
-                isChoiceActive={summary.isChoiceActive}
-            />
+            <div id={`questions-${exam.id}`} hidden={collapsed}>
+                <QuestionTable
+                    exam={exam}
+                    questionStatusMap={summary.questionStatusMap}
+                    defaultQuestionPoints={summary.defaultQuestionPoints}
+                    isChoiceActive={summary.isChoiceActive}
+                />
+            </div>
 
             {isCopyModalOpen && (
                 <CopyLayoutModal

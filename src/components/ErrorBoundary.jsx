@@ -1,4 +1,5 @@
 import React from "react";
+import Icon from "./Icon.jsx";
 
 /** Catches render-time errors and shows a message instead of a blank page. */
 export default class ErrorBoundary extends React.Component {
@@ -18,13 +19,14 @@ export default class ErrorBoundary extends React.Component {
     render() {
         if (this.state.error) {
             return (
-                <div className="wrap">
-                    <p className="empty-msg" role="alert">
-                        ⚠️ משהו השתבש: {String(this.state.error.message || this.state.error)}
-                        <br />
-                        רענן את הדף כדי להתאושש.
-                    </p>
-                </div>
+                <main className="app-status">
+                    <div role="alert">
+                        <Icon name="warning" size={32} />
+                        <h1>לא ניתן להציג את הדף</h1>
+                        <p>אירעה תקלה בתצוגה. אפשר לטעון את הדף מחדש.</p>
+                        <button className="btn primary" onClick={() => window.location.reload()}>טעינה מחדש</button>
+                    </div>
+                </main>
             );
         }
         return this.props.children;

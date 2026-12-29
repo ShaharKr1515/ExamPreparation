@@ -17,10 +17,9 @@ export default function NoSubjectsScreen() {
         <section>
             <div className="table-card empty-state">
                 <Icon name="book" size={40} />
-                <h1>מתחילים ללמוד, עם תוכנית.</h1>
+                <h1>מה נלמד הסמסטר?</h1>
                 <p>
-                    צור את המקצוע הראשון שלך. לאחר מכן תוכל לתכנן את הלמידה,
-                    להוסיף בחינות ולעקוב אחר ההתקדמות בכל שאלה.
+                    מתחילים בשם המקצוע הראשון. ביומן הלמידה יופיעו כל ההרצאות, המטלות ובחינות התרגול שלך.
                 </p>
                 <form
                     className="subject-create-form"
@@ -38,7 +37,7 @@ export default function NoSubjectsScreen() {
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="שם המקצוע (למשל: מתמטיקה)"
+                        placeholder="שם המקצוע, למשל מתמטיקה"
                         aria-label="שם מקצוע חדש"
                         disabled={isSubmitting}
                     />

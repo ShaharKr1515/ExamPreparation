@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as api from "../services/api.js";
 import { createSaveQueue } from "../services/saveQueue.js";
 import { subjectKey, todayStr, daysSince } from "../utils/examUtils.js";
+import { mergeSemesterEventResponse } from '../utils/semesterState.js';
 
 const ExamsContext = createContext(null);
 
@@ -11,7 +12,7 @@ const ExamsContext = createContext(null);
 //   subjectMeta: { [subjectName]: { studyStartDate, finalExamDate, plannedExamCount } }
 //     (subject-level data; due dates are derived from these, never stored)
 function emptyState() {
-    return { exams: [], subjects: [], activeSubject: null, subjectMeta: {} };
+    return { exams: [], subjects: [], activeSubject: null, subjectMeta: {}, semesterEvents: [] };
 }
 
 export function ExamsProvider({ children }) {
@@ -21,6 +22,7 @@ export function ExamsProvider({ children }) {
     const [loadError, setLoadError] = useState(false);
     const [loadAttempt, setLoadAttempt] = useState(0);
     const [saveQueue] = useState(createSaveQueue);
+    const semesterVersions = useRef(new Map());
     const saveStatus = useSyncExternalStore(saveQueue.subscribe, saveQueue.getSnapshot);
 
     // Hydrate from the backend on mount.
@@ -32,7 +34,8 @@ export function ExamsProvider({ children }) {
         (async () => {
             try {
                 const data = await api.fetchState();
-                if (!cancelled) setState(data);
+                const linked = data.exams.find(exam => window.location.hash === `#exam-${exam.id}`);
+                if (!cancelled) setState({ ...data, activeSubject: linked?.subject ?? null });
             } catch (e) {
                 console.error("Failed to load state", e);
                 if (!cancelled) setLoadError(true);
@@ -53,13 +56,48 @@ export function ExamsProvider({ children }) {
             setState((current) => ({
                 ...data,
                 activeSubject: data.subjects.find((name) => subjectKey(name) === subjectKey(current.activeSubject))
-                    || data.activeSubject,
+                    || null,
             }));
         }).catch(() => { /* The write succeeded; keep the current view if reconciliation is unavailable. */ });
         return () => { cancelled = true; };
     }, [saveStatus, saveQueue]);
 
     // Optimistic edits remain visible; failed writes pause the queue until retry.
+
+    async function updateSemesterDates(name, dates) {
+        const saved = await saveQueue.run(() => api.updateSemesterDates(name, dates), {retryable:false});
+        setState(s => ({...s, subjectMeta:{...s.subjectMeta, [name]:{...s.subjectMeta[name], ...saved}}}));
+        return saved;
+    }
+
+    async function addSemesterEvent(name, event) {
+        const saved = await saveQueue.run(() => api.addSemesterEvent(name, event), {retryable:false});
+        setState(s => ({...s, semesterEvents:[...(s.semesterEvents || []), saved]}));
+        return saved;
+    }
+
+    async function updateSemesterEvent(name, id, patch) {
+        const optimistic = Object.keys(patch).length === 1 && typeof patch.completed === 'boolean';
+        const previous = state.semesterEvents?.find(e => e.id === id);
+        const version = (semesterVersions.current.get(id) || 0) + 1;
+        semesterVersions.current.set(id, version);
+        if (optimistic) setState(s => ({...s, semesterEvents:(s.semesterEvents || []).map(e => e.id === id ? {...e,...patch} : e)}));
+        try {
+            const saved = await saveQueue.run(() => api.updateSemesterEvent(name, id, patch), {retryable:optimistic});
+            if (!optimistic) setState(s => ({...s, semesterEvents:mergeSemesterEventResponse(s.semesterEvents || [],id,patch,saved)}));
+            return saved;
+        } catch (e) {
+            if (optimistic && semesterVersions.current.get(id) === version && previous) {
+                setState(s => ({...s, semesterEvents:(s.semesterEvents || []).map(event => event.id === id ? {...event,completed:previous.completed} : event)}));
+            }
+            throw e;
+        }
+    }
+
+    async function deleteSemesterEvent(name, id) {
+        await saveQueue.run(() => api.deleteSemesterEvent(name, id), {retryable:false});
+        setState(s => ({...s, semesterEvents:(s.semesterEvents || []).filter(e => e.id !== id)}));
+    }
 
     async function addExam(name) {
         const subject = state.activeSubject;
@@ -181,7 +219,6 @@ export function ExamsProvider({ children }) {
 
     // Wipe every exam AND subject — back to the "create your first subject" screen.
     async function clearAll() {
-        if (!confirm("למחוק את כל המקצועות, הבחינות ונתוני התרגול? הפעולה אינה ניתנת לביטול.")) return;
         try {
             await saveQueue.run(() => api.clearAll());
             setState(emptyState());
@@ -393,9 +430,12 @@ export function ExamsProvider({ children }) {
                     subjectMeta: {
                         ...s.subjectMeta,
                         [subject.name]: {
+                            archived: Boolean(subject.archived),
                             studyStartDate: subject.study_start_date || "",
                             finalExamDate: subject.final_exam_date || "",
                             plannedExamCount: Number(subject.planned_exam_count) || 0,
+                            semesterStartDate: subject.semester_start_date || '',
+                            semesterEndDate: subject.semester_end_date || '',
                         },
                     },
                 };
@@ -439,6 +479,7 @@ export function ExamsProvider({ children }) {
                 ...s,
                 subjects: s.subjects.map((x) => (subjectKey(x) === subjectKey(oldName) ? trimmed : x)),
                 exams: s.exams.map((e) => (subjectKey(e.subject) === subjectKey(oldName) ? { ...e, subject: trimmed } : e)),
+                semesterEvents: (s.semesterEvents || []).map(e => subjectKey(e.subject) === subjectKey(oldName) ? {...e,subject:trimmed} : e),
                 activeSubject:
                     s.activeSubject && subjectKey(s.activeSubject) === subjectKey(oldName)
                         ? trimmed
@@ -465,6 +506,7 @@ export function ExamsProvider({ children }) {
                 ...s,
                 subjects: s.subjects.filter((x) => subjectKey(x) !== subjectKey(name)),
                 exams: s.exams.filter((e) => subjectKey(e.subject) !== subjectKey(name)),
+                semesterEvents: (s.semesterEvents || []).filter(e => subjectKey(e.subject) !== subjectKey(name)),
                 activeSubject:
                     s.activeSubject && subjectKey(s.activeSubject) === subjectKey(name)
                         ? null
@@ -480,7 +522,23 @@ export function ExamsProvider({ children }) {
         }
     }
 
-    // Pure UI state — which tab is selected. Never persisted server-side.
+    async function setSubjectArchived(name, archived) {
+        try {
+            await saveQueue.run(() => api.setSubjectArchived(name, archived));
+            setState(s => {
+                if (!s.subjects.includes(name)) return s;
+                return {
+                    ...s,
+                    activeSubject: archived && s.activeSubject === name ? null : s.activeSubject,
+                    subjectMeta: { ...s.subjectMeta, [name]: { ...s.subjectMeta[name], archived } },
+                };
+            });
+        } catch (e) {
+            setError(e.message);
+        }
+    }
+
+    // Pure UI state — null opens the daily plan.
     function setActiveSubject(subject) {
         setState((s) => ({ ...s, activeSubject: subject }));
     }
@@ -511,6 +569,11 @@ export function ExamsProvider({ children }) {
             renameSubject,
             deleteSubject,
             setActiveSubject,
+            setSubjectArchived,
+            updateSemesterDates,
+            addSemesterEvent,
+            updateSemesterEvent,
+            deleteSemesterEvent,
         }),
         [state, loading, error, loadError, saveStatus],
     );

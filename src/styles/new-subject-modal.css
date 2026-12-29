@@ -121,7 +121,7 @@ dialog.modal-backdrop::backdrop { background: transparent; }
 .subject-modal input {
     padding: 9px 12px;
     border-radius: var(--radius-md);
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--control-line);
     font-size: 0.9rem;
 }
 

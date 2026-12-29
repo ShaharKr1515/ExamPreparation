@@ -67,11 +67,7 @@ export default function ExamSummaryRow({ exam, summary: propSummary }) {
                 </div>
 
                 {isChoiceActive && (
-                    <div
-                        className="choice-pill"
-                        title={choiceTooltip}
-                        aria-label={choiceTooltip}
-                    >
+                    <Tooltip className="choice-pill" text={choiceTooltip}>
                         <svg
                             className="choice-icon"
                             width="12"
@@ -88,7 +84,7 @@ export default function ExamSummaryRow({ exam, summary: propSummary }) {
                             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                         </svg>
                         <span>בחירה ({chosenCount} מתוך {totalMainQuestions})</span>
-                    </div>
+                    </Tooltip>
                 )}
             </div>
 

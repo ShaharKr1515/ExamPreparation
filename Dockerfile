@@ -21,6 +21,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --chown=node:node backend ./backend
+COPY --chown=node:node src/utils ./src/utils
 COPY --chown=node:node --from=build /app/dist ./dist
 
 RUN mkdir -p /data && chown node:node /data
