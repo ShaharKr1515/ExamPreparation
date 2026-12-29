@@ -171,66 +171,18 @@
     font-weight: 700;
 }
 
-/* Question Table row styling when dropped by choice rule */
-.q-table tbody tr.row-choice-dropped {
-    opacity: 0.55;
-    background-color: #f8fafc;
-    transition: opacity 0.2s ease, background-color 0.2s ease;
-}
-
-.q-table tbody tr.row-choice-dropped:hover {
-    opacity: 0.95;
-}
-
-.q-table tbody tr.row-choice-dropped td {
-    background-color: #f8fafc !important;
-}
-
-/* Strikethrough & subtle mute on dropped question number */
-.q-num-val.q-num-dropped {
-    color: #94a3b8;
-    text-decoration: line-through;
-    text-decoration-color: #94a3b8;
-    text-decoration-thickness: 1.5px;
-    cursor: help;
-}
-
-/* Strikethrough and dashed border on points input for dropped question */
+/* A dropped question is still editable and its result still matters for review. */
 .q-table tbody tr.row-choice-dropped .cell.points {
-    text-decoration: line-through;
-    text-decoration-color: #94a3b8;
-    text-decoration-thickness: 1.5px;
-    color: #94a3b8;
-    background-color: rgba(241, 245, 249, 0.9) !important;
     border-style: dashed;
-    border-color: #cbd5e1;
-    cursor: help;
+    text-decoration: line-through;
 }
-
-/* Dropped status badge in points cell: "לא שוקלל" */
+.row-choice-dropped .q-cell-inner:has(.dropped-status-tag) { height: auto; }
 .dropped-status-tag {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.68rem;
-    font-weight: 700;
-    line-height: 1;
-    padding: 3px 6px;
-    background: #ffffff;
-    color: #64748b;
-    border: 1px dashed #94a3b8;
-    border-radius: var(--radius-sm, 6px);
-    white-space: nowrap;
-    -webkit-user-select: none;
-    user-select: none;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--question-row-ink, var(--ink-secondary));
     cursor: help;
-    flex-shrink: 0;
-    letter-spacing: -0.01em;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.dropped-status-tag:hover {
-    background: #fef2f2;
-    color: #dc2626;
-    border-color: #fca5a5;
 }

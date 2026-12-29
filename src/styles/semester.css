@@ -1,0 +1,114 @@
+/* Semester workspace: the same calendar axis for time and learning position. */
+.workspace-mode-nav{display:flex;gap:26px;border-bottom:1px solid var(--line-strong);margin:4px 0 24px}
+.workspace-mode-nav button{font:inherit;font-size:14px;padding:11px 0 12px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+.workspace-mode-nav button[aria-current]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.workspace-mode-nav button:hover{color:var(--accent)}
+.workspace-mode-nav button:focus-visible,.semester-page button:focus-visible,.semester-page input:focus-visible,.semester-page select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.semester-page{min-width:0}.semester-panel{padding:24px 28px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);min-width:0}
+.semester-panel-heading,.semester-events-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.semester-panel-heading h2,.semester-events-heading h2{font-size:18px;line-height:1.5;margin:0 0 5px;font-weight:600}
+.semester-panel-heading p,.semester-events-heading p{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+.semester-date-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.semester-date-heading>span{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-secondary);font-variant-numeric:tabular-nums}
+.semester-date-heading .btn{min-height:34px;padding:5px 9px;font-size:12px}
+.semester-summary{display:grid;grid-template-columns:minmax(210px,1fr) minmax(210px,1fr) auto;gap:24px;align-items:center;padding:19px 0;margin-top:25px;border-block:1px solid var(--line)}
+.semester-measure{display:flex;gap:11px;align-items:flex-start;min-width:0}.semester-measure+.semester-measure{border-inline-start:1px solid var(--line);padding-inline-start:24px}
+.semester-measure p{margin:0;font-size:13px;line-height:1.6;color:var(--ink-secondary)}.semester-measure p>b{font-size:18px;font-weight:600;display:inline-block;line-height:1;margin-inline-start:10px;color:var(--ink);font-variant-numeric:tabular-nums}
+.semester-measure small{display:block;font-size:12px;color:var(--muted);line-height:1.6;margin-top:5px;overflow-wrap:anywhere}
+.semester-key{display:inline-block;width:24px;height:10px;border-radius:2px;flex:none}.semester-measure>.semester-key{margin-top:6px}
+.semester-key.solid{background:var(--accent)}.semester-key.striped,.semester-elapsed{background:repeating-linear-gradient(135deg,var(--accent-ring) 0 5px,var(--accent-light) 5px 10px)}
+.semester-key.gap{width:10px;height:10px;border:1px solid var(--bad-ink);background:var(--bad-bg)}
+.semester-attention-link{display:flex;gap:7px;align-items:center;min-height:40px;border:0;background:transparent;padding:6px;color:var(--bad-ink);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.semester-attention-link:hover{background:var(--bad-bg);border-radius:var(--radius-sm)}.semester-attention-link:disabled{cursor:default;color:var(--muted);text-decoration:none;background:transparent}
+.semester-interaction-note{font-size:12px;color:var(--muted);margin:15px 0 0;display:flex;gap:7px;align-items:center;line-height:1.6}.semester-interaction-note>svg{flex:none}
+.semester-scroll{overflow-x:auto;margin:0 -8px;scrollbar-color:var(--line-strong) var(--card);scrollbar-width:thin}.semester-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.semester-timeline-frame{padding:0 76px}.semester-timeline{position:relative;min-width:0;margin-top:12px}
+.semester-track{position:absolute;inset-inline:0;height:28px;overflow:hidden;border-radius:6px;background:var(--line)}
+.semester-elapsed{position:absolute;inset-inline-start:0;top:0;height:14px}.semester-student{position:absolute;inset-inline-start:0;bottom:0;height:14px;background:var(--accent)}
+.semester-leaders{position:absolute;inset:0;overflow:visible;pointer-events:none}.semester-lane-label{position:absolute;inset-inline-start:-56px;font-size:11px;color:var(--muted)}.semester-lane-label.above{top:0}.semester-lane-label.below{bottom:0}
+.semester-endpoint{position:absolute;font-size:11px;color:var(--muted);white-space:nowrap}.semester-endpoint.start{inset-inline-start:0}.semester-endpoint.end{inset-inline-end:0}
+.semester-today{position:absolute;width:1px;height:78px;border-right:1px dashed var(--muted);pointer-events:none}.semester-today>span{position:absolute;top:-20px;right:0;transform:translateX(50%);font-size:11px;color:var(--ink-secondary);white-space:nowrap;background:var(--card);padding:2px 4px}
+.semester-completion{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-secondary);line-height:1.6;cursor:pointer;min-height:30px;width:fit-content}
+.semester-completion input{width:17px;height:17px;margin:0;cursor:pointer;flex:none;accent-color:var(--accent)}
+.semester-completion.is-complete{color:var(--ok-ink)}.semester-completion.is-complete input{accent-color:var(--ok-ink)}
+.semester-completion .semester-checkbox-row{display:flex;justify-content:center;align-items:center;gap:6px;min-height:26px}
+.semester-milestone.semester-completion{position:absolute;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;width:144px;min-height:74px;padding:6px 3px;transform:translateX(50%);text-align:center;border-radius:6px;z-index:1;background:var(--card);transition:background-color 160ms ease-out}
+.semester-milestone strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:13px;line-height:18px;max-width:100%;font-weight:600}
+.semester-milestone time{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:16px}
+.semester-milestone .semester-checkbox-row{font-size:11px;min-height:25px}.semester-milestone:hover{background:var(--card-subtle)}
+.semester-milestone:focus-within{outline:2px solid var(--accent);outline-offset:3px}.semester-milestone input:focus-visible{outline-offset:1px}
+.semester-milestone.is-overdue,.semester-milestone.is-gap,.semester-gap-label{color:var(--bad-ink)}.semester-gap-label{font-size:10px;line-height:14px;display:block}
+.semester-legend{display:flex;gap:24px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:17px 0;font-size:12px;color:var(--ink-secondary)}.semester-legend>span{display:flex;align-items:center;gap:7px}
+.semester-attention{border-top:1px solid var(--line);padding-top:20px}.semester-attention:focus{outline:2px solid var(--accent);outline-offset:5px}.semester-attention h3{font-size:14px;margin:0 0 8px;font-weight:600}.semester-attention>p{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+.semester-attention ul{list-style:none;padding:0;margin:0}.semester-attention li{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 0}.semester-attention li+li{border-top:1px solid var(--line)}.semester-attention li strong{font-size:13px;font-weight:500;overflow-wrap:anywhere}.semester-attention li>div>span{display:block;color:var(--bad-ink);font-size:12px;margin-top:3px}
+.semester-events-section{margin-top:26px}.semester-events-heading{align-items:center;margin-bottom:16px}.semester-events-heading h2>span{font-size:12px;color:var(--muted);font-weight:400;margin-inline-start:7px}.semester-actions{display:flex;gap:8px;flex-wrap:wrap}
+.semester-form-fields{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.semester-form-fields>label{display:flex;flex-direction:column;align-items:stretch;gap:6px;font-size:12px;color:var(--ink-secondary);min-width:130px}.semester-form-fields>.semester-name-field{flex:1;min-width:180px}
+.semester-form-fields input,.semester-form-fields select{font:inherit;font-size:13px;background:var(--card);color:var(--ink);border:1px solid var(--control-line);border-radius:var(--radius-sm);min-height:38px;padding:6px 10px;max-width:100%;width:100%}
+.semester-form-fields input[type=date]{direction:ltr;width:158px}.semester-form-fields>svg{align-self:center}.semester-form-fields .btn{min-height:38px}
+.semester-dates-form{padding:20px 0;border-bottom:1px solid var(--line);margin-top:14px}.semester-helper{font-size:12px;color:var(--muted);margin:12px 0 0}.semester-error{font-size:13px;line-height:1.6;color:var(--bad-ink);background:var(--bad-bg);border-radius:6px;padding:10px 12px;margin:12px 0}
+.semester-event-form{padding:22px 24px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);margin-bottom:16px}.semester-event-form h3{font-size:15px;margin:0 0 16px;font-weight:600}
+.semester-empty{padding:34px 12px;text-align:center;color:var(--muted)}.semester-empty h3{font-size:16px;margin:10px 0 6px;color:var(--ink)}.semester-empty p{font-size:13px;margin:0;line-height:1.7}
+.semester-event-list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);overflow-x:auto}.semester-event-list table{width:100%;border-collapse:collapse;min-width:630px;text-align:right;font-size:13px}.semester-event-list thead{background:var(--card-subtle);color:var(--muted);font-size:12px}.semester-event-list th,.semester-event-list td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}.semester-event-list th{font-weight:500}.semester-event-list tbody tr:last-child>*{border-bottom:0}.semester-event-list tbody th{overflow-wrap:anywhere;max-width:300px}.semester-event-list time{display:inline-block;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}.semester-row-actions{display:flex;gap:6px}.semester-row-actions .btn{min-height:32px;padding:5px 8px;font-size:12px}.semester-delete{color:var(--bad-ink)}
+@media(max-width:1200px){.semester-summary{grid-template-columns:1fr 1fr;gap:16px}.semester-attention-link{grid-column:1/-1;justify-self:start;padding:0;min-height:30px}.semester-measure+.semester-measure{padding-inline-start:16px}.semester-panel{padding:22px}}
+@media(max-width:650px){.semester-summary{grid-template-columns:1fr;gap:17px}.semester-measure+.semester-measure{padding-inline-start:0;border:0}.semester-attention-link{grid-column:auto}.semester-attention li{align-items:flex-start;flex-direction:column;gap:4px}.semester-panel{padding:18px}.semester-event-form{padding:18px}.semester-form-fields>label{flex:1}.semester-form-fields input[type=date]{width:100%}.semester-form-fields>svg{display:none}.semester-date-heading{gap:8px}.semester-date-heading>span{font-size:11px}.semester-legend{gap:10px 18px}.semester-completion{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.semester-milestone{transition:none}}
+.semester-event-list .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:650px), (min-width:801px) and (max-width:910px){
+    .semester-event-list{overflow:visible}.semester-event-list table,.semester-event-list tbody{display:block;min-width:0}
+    .semester-event-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .semester-event-list tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;padding:16px;border-bottom:1px solid var(--line)}
+    .semester-event-list tbody tr:last-child{border-bottom:0}.semester-event-list tbody tr>*{border:0;padding:0;min-width:0}
+    .semester-event-list tbody td:nth-child(1){grid-column:1;grid-row:1;font-size:11px;color:var(--muted)}
+    .semester-event-list tbody th{grid-column:1;grid-row:2;max-width:none}
+    .semester-event-list tbody td:nth-child(3){grid-column:2;grid-row:1;justify-self:end}
+    .semester-event-list tbody td:nth-child(4){grid-column:1;grid-row:3}
+    .semester-event-list tbody td:nth-child(5){grid-column:2;grid-row:2/4;align-self:end}
+}
+
+.semester-summary { margin-top: 16px; padding-block: 15px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.semester-summary:has(button) { grid-template-columns: repeat(2,minmax(0,1fr)) auto; }
+.semester-measure p, .semester-event-list table, .semester-form-fields > label { font-size: 14px; }
+.semester-measure small, .semester-date-heading > span, .semester-event-list time,
+.semester-event-list thead, .semester-event-list .btn, .semester-date-heading .btn { font-size: 13px; }
+.semester-helper, .semester-event-list .semester-completion { font-size: 13px; }
+.semester-dates-form { border: 0; padding: 6px 0 0; }
+.semester-dates-form + .semester-summary { margin-top: 20px; }
+.axis-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
+.axis-tools button { font-size: inherit; cursor: pointer; }
+.axis-tools [aria-expanded] svg { transform: rotate(180deg); }
+.axis-tools [aria-expanded=true] svg { transform: rotate(90deg); }
+@media (min-width: 1180px) { .axis-tools button:last-child:not(:first-child) { display: none; } }
+@media (max-width: 550px) { .axis-tools span { order: 1; flex-basis: 100%; margin-bottom: 14px; } }
+.semester-scroll { container-type: inline-size; }
+.semester-timeline { margin-top: 0; }
+.semester-milestone.semester-completion { padding: 2px 3px; gap: 0; min-height: 0; }
+.semester-milestone.lecture strong { color: var(--ink); }
+.semester-milestone.assignment:not(.is-overdue,.is-gap,.is-complete) strong { color: var(--half-ink); }
+.semester-milestone.is-complete strong { color: var(--ok-ink); }
+.semester-milestone strong { font-size: 14px; }
+.semester-milestone time, .semester-milestone .semester-checkbox-row, .semester-today > span, .semester-endpoint { font-size: 12px; }
+.semester-milestone .semester-checkbox-row { min-height: 24px; }
+.semester-row-actions .btn { min-height: 38px; }
+.event-kind { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; }
+.semester-event-list .btn.semester-delete { color: var(--bad-ink); border-color: transparent; }
+.semester-event-list .btn.semester-delete:hover { background: var(--bad-bg); }
+.semester-events-heading h2 { margin: 0; }
+.semester-form-fields > svg { align-self: end; margin-bottom: 11px; }
+.semester-form-fields :is(input,select):focus { box-shadow: none; }
+.semester-event-list tbody tr:hover { background: var(--card-subtle); }
+@media(max-width: 1200px) {
+    .semester-summary:has(button) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width: 650px) {
+    .semester-summary, .semester-summary:has(button) { grid-template-columns: minmax(0,1fr); gap: 12px; }
+    .semester-measure small { margin-top: 0; }
+    .semester-measure p { display: flex; align-items: center; justify-content: space-between; }
+    .semester-measure > div { flex: 1; min-width: 0; }
+    .semester-measure p > b { font-size: 16px; }
+    .semester-date-heading { width: 100%; justify-content: space-between; }
+    .axis-tools { flex-wrap: wrap; gap: 0 8px; margin-top: 8px; }
+    .semester-event-list tbody tr { gap: 6px; }
+    .semester-event-list tbody td:nth-child(5) { grid-row: 3; }
+    .semester-event-list tbody th { grid-column: 1/-1; font-size: 16px; font-weight: 600; }
+    .semester-row-actions .btn { min-width: 44px; }
+    .semester-row-actions .btn span { display: none; }
+}

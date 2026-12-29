@@ -9,4 +9,5 @@ data/
 .github/agents/
 .github/skills/impeccable/
 .impeccable/
+.superpowers/
 .vscode/settings.json

@@ -57,6 +57,9 @@ db.exec(`
 
 // Migration: add the subject-level date columns to databases created before they existed.
 const subjectCols = db.prepare("PRAGMA table_info(subjects)").all().map((c) => c.name);
+if (!subjectCols.includes("archived")) {
+    db.exec("ALTER TABLE subjects ADD COLUMN archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0, 1))");
+}
 if (!subjectCols.includes("study_start_date")) {
     db.exec("ALTER TABLE subjects ADD COLUMN study_start_date TEXT NOT NULL DEFAULT ''");
 }
@@ -66,6 +69,20 @@ if (!subjectCols.includes("final_exam_date")) {
 if (!subjectCols.includes("planned_exam_count")) {
     db.exec("ALTER TABLE subjects ADD COLUMN planned_exam_count INTEGER NOT NULL DEFAULT 0");
 }
+for (const column of ["semester_start_date", "semester_end_date"]) {
+    if (!subjectCols.includes(column)) db.exec(`ALTER TABLE subjects ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`);
+}
+db.exec(`
+    CREATE TABLE IF NOT EXISTS semester_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+        type TEXT NOT NULL CHECK(type IN ('lecture', 'assignment')),
+        title TEXT NOT NULL,
+        date TEXT NOT NULL,
+        completed INTEGER NOT NULL DEFAULT 0 CHECK(completed IN (0, 1))
+    );
+    CREATE INDEX IF NOT EXISTS idx_semester_events_subject_date ON semester_events(subject_id, date);
+`);
 const questionCols = db.prepare("PRAGMA table_info(questions)").all().map((c) => c.name);
 if (!questionCols.includes("is_sub")) {
     db.exec("ALTER TABLE questions ADD COLUMN is_sub INTEGER NOT NULL DEFAULT 0");

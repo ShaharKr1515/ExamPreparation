@@ -1,162 +1,98 @@
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
+import Dialog, { useConfirm } from "./Dialog.jsx";
 import { useExams } from "../context/ExamsContext.jsx";
 import { subjectKey } from "../utils/examUtils.js";
 import Icon from "./Icon.jsx";
 
-/** The tab bar: one tab per subject + the "+ מקצוע חדש" button. */
-export default function SubjectTabs({ newOpen, onNew }) {
-    const { state, setActiveSubject, deleteSubject, clearAll } = useExams();
-    // Which subject's popup menu is open (null = closed).
+export default function SubjectTabs({ expanded, onSelect, newOpen, onNew }) {
+    const { state, setSubjectArchived, saveStatus, deleteSubject, clearAll } = useExams();
+    const active = state.subjects.filter(s => !state.subjectMeta[s]?.archived);
+    const archived = state.subjects.filter(s => state.subjectMeta[s]?.archived);
+    const [archiveOpen, setArchiveOpen] = useState(false);
     const [menuFor, setMenuFor] = useState(null);
-    const [isMenuClosing, setIsMenuClosing] = useState(false);
-    // Viewport anchor of the open menu (fixed positioning — the bar scrolls,
-    // so an in-flow dropdown would get clipped by its overflow).
-    const [anchor, setAnchor] = useState(null);
+    const confirmAction = useConfirm();
 
-    function closeMenu() {
-        if (!menuFor || isMenuClosing) return;
-        setIsMenuClosing(true);
-        setTimeout(() => {
-            setMenuFor(null);
-            setIsMenuClosing(false);
-        }, 140);
+    function subjectRow(s) {
+        const isActive = subjectKey(s) === subjectKey(state.activeSubject);
+        const count = state.exams.filter(e => subjectKey(e.subject) === subjectKey(s)).length;
+        return <div key={s} className={`subject-item${isActive ? " active" : ""}`}>
+            <button
+                type="button"
+                data-subject={s}
+                aria-current={isActive ? "page" : undefined}
+                className="subject-btn"
+                onClick={() => onSelect(s)}
+            >
+                <Icon name="book" size={17} />
+                <span className="subject-copy">
+                    <span className="subject-name">{s}</span>
+                    <span className="subject-exam-count">{count === 1 ? "בחינה אחת" : count ? `${count} בחינות` : "ללא בחינות"}</span>
+                </span>
+            </button>
+            <button type="button" className="subject-more" data-subject={s} title={`אפשרויות עבור ${s}`}
+                aria-label={`אפשרויות עבור ${s}`} aria-haspopup="dialog" onClick={() => setMenuFor(s)}>
+                <Icon name="more" size={20} />
+            </button>
+        </div>;
     }
-
-    function toggleMenu(e, subject) {
-        if (menuFor === subject) {
-            closeMenu();
-            return;
-        }
-        setIsMenuClosing(false);
-        const rect = e.currentTarget.getBoundingClientRect();
-        // Flip above the tab when there isn't room below.
-        const top = window.innerHeight - rect.bottom > 170 ? rect.bottom + 6 : Math.max(8, rect.top - 170);
-        setAnchor({ right: Math.max(8, Math.min(window.innerWidth - 264, window.innerWidth - rect.right)), top });
-        setMenuFor(subject);
-    }
-
-    // Close the menu on outside click / Escape.
-    useEffect(() => {
-        if (!menuFor || isMenuClosing) return;
-        function onClick(e) {
-            const inOpenMenu = e.target.closest(".subject-menu");
-            if (inOpenMenu) return; // interacting with the menu itself
-            if (e.target.closest(".subject-more")) return;
-            closeMenu();
-        }
-        function onKey(e) {
-            if (e.key === "Escape") {
-                const subject = menuFor;
-                closeMenu();
-                document.querySelector(`.subject-more[data-subject="${CSS.escape(subject)}"]`)?.focus();
-            }
-        }
-        document.addEventListener("mousedown", onClick);
-        document.addEventListener("keydown", onKey);
-        return () => {
-            document.removeEventListener("mousedown", onClick);
-            document.removeEventListener("keydown", onKey);
-        };
-    }, [menuFor, isMenuClosing]);
 
     return (
-        <nav className="subjects-navigation" aria-label="סינון לפי מקצוע">
-            <h2 className="subjects-label">המקצועות שלי <span>{state.subjects.length}</span></h2>
-            <div className="subject-bar">
-            {state.subjects.map((s) => {
-                const isActive = subjectKey(s) === subjectKey(state.activeSubject);
-                const count = state.exams.filter(e => subjectKey(e.subject) === subjectKey(s)).length;
-                return <div key={s} className={`subject-item${isActive ? " active" : ""}`}>
-                <button
-                    type="button"
-                    data-subject={s}
-                    aria-current={isActive ? "page" : undefined}
-                    className="subject-btn"
-                    onClick={() => { setActiveSubject(s); closeMenu(); }}
-                >
-                    <Icon name="book" size={17} />
-                    <span className="subject-copy">
-                        <span className="subject-name">{s}</span>
-                        <span className="subject-exam-count">{count} בחינות</span>
-                    </span>
-                </button>
-                <button type="button" className="subject-more" data-subject={s} title={`אפשרויות עבור ${s}`} aria-label={`אפשרויות עבור ${s}`} aria-haspopup="menu" aria-expanded={menuFor === s} onClick={(e) => toggleMenu(e, s)}><Icon name="settings" size={17} /></button>
-                </div>;
-            })}
-            </div>
+        <nav id="subject-navigation" className={`subjects-navigation${expanded ? " is-expanded" : ""}`} aria-label="ניהול מקצועות">
+            <h2 className="subjects-label">מקצועות פעילים <span>{active.length}</span></h2>
+            <div className="subject-bar">{active.map(subjectRow)}</div>
 
             <button type="button" className={"subject-btn add-tab" + (newOpen ? " active" : "")} onClick={onNew}>
                 <Icon name="plus" size={17} />מקצוע חדש
             </button>
-            <button type="button" className="sidebar-clear" onClick={clearAll}><Icon name="trash" size={15} />ניקוי הכול</button>
+            {archived.length > 0 && <>
+                <button className="archive-toggle" type="button" aria-expanded={archiveOpen}
+                    onClick={() => setArchiveOpen(!archiveOpen)}>
+                    <Icon name="archive" size={17} />ארכיון ({archived.length})<Icon name="chevron" size={15} />
+                </button>
+                {archiveOpen && <div className="subject-bar">{archived.map(subjectRow)}</div>}
+            </>}
+            <button type="button" className="sidebar-clear" onClick={async () => {
+                if (await confirmAction("למחוק את כל הנתונים?", "כל המקצועות, כולל הארכיון, הבחינות, ההרצאות והמטלות יימחקו לצמיתות. לא ניתן לבטל את המחיקה.", "מחיקת הכול")) clearAll();
+            }}><Icon name="trash" size={16} />מחיקת כל הנתונים</button>
 
-            {menuFor && anchor && createPortal(
-                <div
-                    className={`subject-menu ${isMenuClosing ? "is-closing" : ""}`}
-                    role="menu"
-                    style={{ position: "fixed", top: anchor.top, right: anchor.right }}
-                    onKeyDown={(e) => {
-                        // Arrow keys move between the menu's items.
-                        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-                        const items = [...e.currentTarget.querySelectorAll(".rename-input, button.danger")];
-                        const i = items.indexOf(document.activeElement);
-                        const next = items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length];
-                        e.preventDefault();
-                        next.focus();
-                    }}
-                >
-                    <span className="menu-label">שם המקצוע</span>
-                    <RenameMenuItem key={menuFor} subject={menuFor} onDone={closeMenu} />
-                    <button
-                        type="button"
-                        role="menuitem"
-                        className="danger"
+            {menuFor && <Dialog title="ניהול מקצוע" className="subject-menu" onClose={() => setMenuFor(null)}>
+                <RenameForm subject={menuFor} onDone={() => setMenuFor(null)} />
+                <div className="subject-operations">
+                    <button type="button" className="btn ghost" disabled={saveStatus.pending > 0}
                         onClick={() => {
-                            if (confirm(`למחוק את המקצוע "${menuFor}" וכל הבחינות תחתיו?`)) deleteSubject(menuFor);
-                            closeMenu();
-                        }}
-                    >
-                        מחיקת מקצוע
+                            const archive = !state.subjectMeta[menuFor]?.archived;
+                            setSubjectArchived(menuFor, archive);
+                            setArchiveOpen(archive);
+                            setMenuFor(null);
+                        }}>
+                        <Icon name="archive" />
+                        {state.subjectMeta[menuFor]?.archived ? "החזרה למקצועות הפעילים" : "העברה לארכיון"}
                     </button>
-                </div>, document.body
-            )}
+                    <button type="button" className="btn danger" onClick={async () => {
+                        if (await confirmAction("למחוק את המקצוע?", <>המקצוע <bdi>{menuFor}</bdi> וכל הבחינות, ההרצאות והמטלות שלו יימחקו לצמיתות.</>)) {
+                            deleteSubject(menuFor);
+                            setMenuFor(null);
+                        }
+                    }}><Icon name="trash" />מחיקת מקצוע</button>
+                </div>
+            </Dialog>}
         </nav>
     );
 }
 
-/** Inline rename row inside the subject menu: Enter saves, Escape cancels. */
-function RenameMenuItem({ subject, onDone }) {
-    const { renameSubject } = useExams();
+function RenameForm({ subject, onDone }) {
+    const { state, renameSubject } = useExams();
     const [name, setName] = useState(subject);
-    const inputRef = useRef(null);
-
-    useEffect(() => {
-        inputRef.current?.focus();
-        inputRef.current?.select();
-    }, []);
-
-    function save() {
-        if (subjectKey(name) !== subjectKey(subject)) renameSubject(subject, name.trim());
+    const changed = name.trim() && subjectKey(name) !== subjectKey(subject);
+    const duplicate = changed && state.subjects.some(s => subjectKey(s) === subjectKey(name));
+    return <form onSubmit={e => {
+        e.preventDefault();
+        if (!changed || duplicate) return;
+        renameSubject(subject, name.trim());
         onDone();
-    }
-
-    return (
-        <input
-            ref={inputRef}
-            type="text"
-            className="rename-input"
-            value={name}
-            aria-label={`שם חדש עבור ${subject}`}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-                if (e.key === "Enter") save();
-                else if (e.key === "Escape") {
-                    e.stopPropagation();
-                    onDone();
-                    document.querySelector(`.subject-more[data-subject="${CSS.escape(subject)}"]`)?.focus();
-                }
-            }}
-        />
-    );
+    }}>
+        <label>שם המקצוע<input required value={name} onChange={e => setName(e.target.value)} /></label>
+        {duplicate && <p role="alert">כבר קיים מקצוע בשם הזה.</p>}
+        <button className="btn primary" disabled={!changed || duplicate}>שמירת השם</button>
+    </form>;
 }

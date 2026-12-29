@@ -1,0 +1,92 @@
+/* Keep editable fields in view. Only long date timelines need horizontal scrolling. */
+@container learning-plan (max-width: 815px) {
+    .plan-toolbar { flex-wrap: wrap; overflow: visible; }
+    .plan-cadence { margin: 0; padding: 0; border: 0; white-space: normal; flex-shrink: 1; }
+}
+@container learning-plan (max-width: 520px) {
+    .plan-controls { width: 100%; flex-direction: column; align-items: stretch; }
+    .plan-date-range { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 4px; }
+    .plan-controls .date-control input { min-width: 0; height: 44px; font-size: 16px; padding-inline: 6px; }
+    .plan-controls .date-control input[type="date"] { width: 100%; }
+    .plan-controls .date-control input[type="number"] { width: 72px; }
+}
+@container learning-plan (max-width: 347px) {
+    .plan-date-range { grid-template-columns: minmax(0,1fr); }
+    .plan-date-arrow { display: none; }
+    .plan-controls .date-control > span { flex: 0 0 88px; }
+}
+@media (max-width: 800px) {
+    .btn, .semester-page .btn, .semester-page .semester-completion, .practice-link { min-height: 44px; }
+    .semester-form-fields input, .semester-form-fields select, .subject-create-form input[type=text] {
+        min-height: 44px;
+        font-size: 16px;
+    }
+    .workspace-mode-nav { margin-bottom: 18px; }
+    .semester-event-list table { min-width: 0; }
+    .semester-event-list th, .semester-event-list td { padding-inline: 10px; }
+    .semester-page .semester-completion:not(.semester-milestone) { font-size: 13px; }
+    .exam-card .question-count-btn { min-height: 44px; }
+    .exam-card .copy-layout-btn, .exam-card .delete-btn { width: 44px; height: 44px; }
+}
+@media (max-width: 580px) {
+    .workspace { padding-inline: 14px; padding-bottom: max(36px, env(safe-area-inset-bottom)); }
+    .semester-form-fields > label { flex: 1 1 100%; }
+    .semester-form-fields input[type=date] { min-width: 0; }
+    .semester-form-fields button, .semester-actions button { flex: 1 1 auto; }
+    .semester-actions { width: 100%; }
+    .semester-panel-heading, .semester-events-heading { gap: 12px; }
+    .semester-event-list tbody tr > * { padding: 0; }
+    .practice-lane-heading { flex-wrap: wrap; }
+    .exam-card .q-table-header-wrap { display: none; }
+    .exam-card .q-group-list { padding: 12px 8px; }
+    .exam-card .q-table tr { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 2px 10px; padding: 6px 10px 10px; }
+    .exam-card .q-table tr td.q-num { grid-column: 1 / -1; }
+    .exam-card .q-table td.q-num .q-cell-inner { justify-content: flex-start; }
+    .exam-card .q-table tbody tr.row-sub td:not(:first-child) { padding-inline: 0; }
+    .exam-card .q-table .q-num-val::before { content: "שאלה"; margin-inline-end: 5px; }
+    .exam-card .q-table .sub-q-letter::before { content: "סעיף"; margin-inline-end: 5px; }
+    .exam-card .q-table tbody tr .sub-q-indicator { width: auto; padding: 4px 8px; }
+    .exam-card .q-table td:nth-child(4) { grid-column: 1; }
+    .exam-card .q-table td:nth-child(5) { grid-column: 2; }
+    .exam-card .q-table td:nth-child(2)::before { content: "הצלחה"; }
+    .exam-card .q-table td:nth-child(3)::before { content: "תאריך אחרון"; }
+    .exam-card .q-table tbody tr td:not(:first-child)::before { display: block; font-size: 12px; color: var(--question-row-ink, var(--muted)); margin-bottom: 4px; }
+    .exam-card .q-table .q-cell-inner { height: auto; }
+    .exam-card .q-table tbody tr :is(.cell, .timer-btn, .timer-sum-badge, .add-sub-btn, .retry-btn, .status-sum-badge) { min-height: 44px; }
+    .exam-card .q-table tbody tr :is(.timer-btn, .add-sub-btn, .retry-btn) { width: 44px; }
+    .exam-card .q-table tbody tr :is(select.cell, input.cell.date, input.cell.points) { font-size: 16px; min-width: 0; width: 100%; }
+    .exam-card .q-table tr .timer-cell { width: 100%; justify-content: space-between; }
+    .exam-card .q-table tr .timer-digits { font-size: 13px; }
+    .exam-card .points-cell { grid-template-columns: minmax(0, 1fr) 44px; }
+    .exam-card .points-cell .points-sum-label { display: none; }
+    .exam-card .q-table tbody tr.row-sub { border-top: 1px solid var(--line); }
+    .exam-card .q-table td.q-num-sub::before, .exam-card .q-table td.q-num-sub::after { display: none; }
+    .exam-card .sub-q-num-wrap { padding: 0; }
+}
+@media (max-width: 389px) {
+    .exam-card .q-table tr { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+    .exam-card .q-table td:nth-child(2), .exam-card .q-table td:nth-child(3) { grid-column: 1 / -1; display: grid; grid-template-columns: 80px minmax(0,1fr); align-items: center; }
+    .exam-card .q-table tr .timer-cell { flex-wrap: wrap; justify-content: center; }
+    .exam-card .summary-time-value svg { display: none; }
+    .exam-card .summary-meta-section { padding-inline-start: 6px; gap: 4px; }
+    .exam-card .summary-score-section { padding-inline-end: 6px; }
+    .exam-card .card-question-actions { padding-inline: 6px; flex-wrap: wrap; }
+}
+@media (max-width: 339px) {
+    .exam-card .q-table td:nth-child(4), .exam-card .q-table td:nth-child(5) {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 80px minmax(0,1fr);
+        align-items: center;
+    }
+    .exam-card .q-table tr .timer-cell { justify-content: space-between; }
+}
+@media (min-width: 581px) {
+    @container (max-width: 560px) {
+        .exam-card .points-cell .points-sum-badge :is(.points-sum-unit,.points-sum-label) { display: none; }
+        .exam-card .q-table :is(th,td):nth-child(4) { width: 109px; }
+        .exam-card .q-table tbody tr.row-sub td:nth-child(4), .exam-card .q-table td:nth-child(4) { padding-inline: 3px; }
+        .exam-card .q-table :is(th,td):nth-child(2) { width: 106px; }
+        .exam-card .q-table :is(th,td):nth-child(3) { width: 120px; }
+    }
+}

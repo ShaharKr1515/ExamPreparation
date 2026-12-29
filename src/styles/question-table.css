@@ -62,33 +62,6 @@
     z-index: 100;
 }
 
-/* Box status indicator borders (richer tone, less pale/white when filled) */
-.q-group-box.group-ok {
-    border-color: #34d399;
-}
-
-.q-group-box.group-bad {
-    border-color: #f87171;
-}
-
-.q-group-box.group-half {
-    border-color: #fbbf24;
-}
-
-.q-group-box.group-stale {
-    border-color: #a78bfa;
-}
-
-.q-group-box.group-dropped {
-    opacity: 0.55;
-    border: 1px dashed #cbd5e1;
-}
-
-.q-group-box.group-dropped:hover {
-    opacity: 0.95;
-    border-color: #94a3b8;
-}
-
 /* Ensure inner table cells conform to the rounded corners of the question square */
 .q-group-box tr:first-child td:first-child {
     border-start-start-radius: var(--radius-md, 10px);

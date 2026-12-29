@@ -28,6 +28,20 @@ export function fetchState() {
     return request("/api/state");
 }
 
+const semesterPath = name => `/api/subjects/${encodeURIComponent(name)}/semester`;
+export function updateSemesterDates(name, dates) {
+    return request(semesterPath(name), {method:'PATCH', body:JSON.stringify(dates)});
+}
+export function addSemesterEvent(name, event) {
+    return request(`${semesterPath(name)}/events`, json(event));
+}
+export function updateSemesterEvent(name, id, patch) {
+    return request(`${semesterPath(name)}/events/${id}`, {method:'PATCH', body:JSON.stringify(patch)});
+}
+export function deleteSemesterEvent(name, id) {
+    return request(`${semesterPath(name)}/events/${id}`, {method:'DELETE'});
+}
+
 // Subjects are identified by name on the frontend, so we send/return names.
 // Creates the subject with its study dates and `examCount` auto-created exams.
 export function createSubject(name, { examCount = 0, studyStartDate = "", finalExamDate = "" } = {}) {
@@ -39,6 +53,12 @@ export function updateSubjectDates(name, { studyStartDate = "", finalExamDate = 
     return request(`/api/subjects/${encodeURIComponent(name)}/dates`, {
         method: "PATCH",
         body: JSON.stringify({ studyStartDate, finalExamDate }),
+    });
+}
+
+export function setSubjectArchived(name, archived) {
+    return request(`/api/subjects/${encodeURIComponent(name)}/archive`, {
+        method: "PATCH", body: JSON.stringify({ archived }),
     });
 }
 

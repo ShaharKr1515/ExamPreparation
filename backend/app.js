@@ -2,6 +2,7 @@ import express from "express";
 import * as svc from "./services/examService.js";
 import subjectsRouter from "./routes/subjects.routes.js";
 import examsRouter from "./routes/exams.routes.js";
+import semesterRouter from "./routes/semester.routes.js";
 
 export function createApp() {
     const app = express();
@@ -19,6 +20,7 @@ export function createApp() {
         res.json({ ok: true });
     });
 
+    app.use("/api/subjects/:subject/semester", semesterRouter);
     app.use("/api/subjects", subjectsRouter);
     app.use("/api/exams", examsRouter);
 

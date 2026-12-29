@@ -26,10 +26,8 @@
 @import "./styles/question-points.css";
 
 /* Modals & Overlays */
-@import "./styles/subject-menu.css";
 @import "./styles/no-subjects.css";
-@import "./styles/new-subject-modal.css";
-@import "./styles/copy-layout-modal.css";
+@import "./styles/dialog.css";
 
 /* Responsive & Accessibility */
 @import "./styles/responsive.css";
@@ -38,3 +36,7 @@
 @import "./styles/exam-workspace.css";
 @import "./styles/practice-plan.css";
 @import "./styles/learning-plan.css";
+@import "./styles/semester.css";
+@import "./styles/daily-plan.css";
+@import "./styles/navigation.css";
+@import "./styles/compact.css";

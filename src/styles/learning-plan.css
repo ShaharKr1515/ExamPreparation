@@ -8,9 +8,12 @@
 .plan-controls { display: flex; flex-shrink: 0; align-items: center; gap: 16px; }
 .plan-date-range { display: flex; align-items: center; gap: 8px; }
 .plan-date-arrow { flex-shrink: 0; color: var(--muted); }
-.plan-controls .date-control { flex-direction: row; align-items: center; gap: 8px; }
-.plan-controls .date-control > span { white-space: nowrap; }
-.plan-controls .date-control input { width: 100%; height: 36px; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; caret-color: var(--accent); transition: border-color .16s ease, background-color .16s ease; }
+.plan-controls .date-control { flex-direction: column; align-items: start; gap: 5px; }
+.plan-controls .date-control > span { white-space: nowrap; font-size: 13px; font-weight: 500; }
+.plan-date-range .plan-date-arrow { align-self: end; margin-bottom: 10px; }
+.plan-toolbar { flex-wrap: wrap; overflow: visible; }
+.plan-controls .date-control input[type=number] { width: 78px; }
+.plan-controls .date-control input { width: 100%; height: 36px; padding: 6px 8px; border: 1px solid var(--control-line); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; caret-color: var(--accent); transition: border-color .16s ease, background-color .16s ease; }
 .plan-controls input[type="date"] { width: 148px; }
 .plan-controls input[type="number"] { width: 64px; text-align: center; }
 .plan-journey { position: relative; min-width: 0; }
@@ -41,10 +44,7 @@
 .plan-exam-state { display: block; margin-top: 4px; padding-inline: 6px; color: var(--muted); font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .is-mastered .plan-exam-state { color: var(--ok-ink); }
 .is-answered .plan-exam-state { color: var(--accent); }
-.plan-no-exams { position: absolute; top: 91px; inset-inline: 0; text-align: center; color: var(--muted); font-size: 12px; background: var(--card); }
-.plan-empty-bar { position: absolute; top: 48px; inset-inline: 0; height: 20px; border-radius: var(--radius-sm); background: var(--line); }
-.plan-timeline-empty { position: relative; min-height: 144px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 8px; color: var(--muted); background: var(--card); }
-.plan-timeline-empty p { max-width: 32ch; margin: 0; font-size: 12px; line-height: 1.7; }
+.plan-timeline-empty p { margin: 0; font-size: 14px; color: var(--ink-secondary); line-height: 1.7; }
 .plan-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 10px 24px; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--card-subtle); }
 .plan-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-inline-start: auto; }
 .plan-legend-item { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; white-space: nowrap; }
@@ -69,4 +69,17 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .plan-controls .date-control input, .plan-milestone { transition: none; }
+}
+.plan-legend-item, .plan-completion { font-size: 13px; }
+.plan-exam-date, .plan-exam-state, .study-plan .practice-lane-status, .study-plan .practice-link small { font-size: 13px; }
+.study-plan .practice-lane-heading h2 { font-size: 16px; }
+.study-plan .practice-link { min-height: 44px; }
+.study-plan .practice-link-copy { flex-wrap: wrap; }
+.study-plan .practice-lane { min-width: 0; }
+.study-plan .practice-link-copy strong { font-size: 14px; overflow-wrap: anywhere; }
+@container learning-plan (max-width: 520px) {
+    .plan-controls > .date-control { flex-direction: row; align-items: center; gap: 12px; }
+}
+@container learning-plan (max-width: 347px) {
+    .plan-controls .date-control { flex-direction: row; align-items: center; gap: 10px; }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useConfirm } from "./Dialog.jsx";
 import { useExams } from "../context/ExamsContext.jsx";
 
 /**
@@ -8,6 +9,7 @@ import { useExams } from "../context/ExamsContext.jsx";
  */
 export default function ExamCountControl({ subject, currentCount }) {
     const { adjustExamCount } = useExams();
+    const confirmAction = useConfirm();
     const [value, setValue] = useState(String(currentCount));
     // The in-flight request ({subject, target}) — dedupes Enter+blur double commits.
     const pendingRef = useRef(null);
@@ -28,7 +30,11 @@ export default function ExamCountControl({ subject, currentCount }) {
 
     async function commit() {
         if (!subject) return;
-        const target = Math.max(0, Math.min(50, Number(value) || 0));
+        if (value === "" || !Number.isInteger(Number(value))) {
+            setValue(String(currentCount));
+            return;
+        }
+        const target = Math.max(0, Math.min(50, Number(value)));
         if (target === currentCount) {
             setValue(String(target));
             return;
@@ -37,17 +43,22 @@ export default function ExamCountControl({ subject, currentCount }) {
         const p = pendingRef.current;
         if (p && p.subject === subject && p.target === target) return;
         // Reducing the total deletes exams — confirm before doing it.
-        if (target < currentCount && !confirm(`למחוק ${currentCount - target} בחינות ולהשאיר ${target}?`)) {
+        pendingRef.current = { subject, target };
+        if (target < currentCount && !await confirmAction("להקטין את מספר הבחינות?",
+            `הבחינות האחרונות יימחקו עם כל נתוני התרגול שלהן. מספר הבחינות יקטן מ־${currentCount} ל־${target}.`, "מחיקת בחינות")) {
+            pendingRef.current = null;
             setValue(String(currentCount));
             return;
         }
-        pendingRef.current = { subject, target };
         const ok = await adjustExamCount(subject, target);
         if (!ok) pendingRef.current = null; // allow retry on failure
     }
 
     function onKeyDown(e) {
-        if (e.key === "Enter") commit();
+        if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+        }
     }
 
     return (
